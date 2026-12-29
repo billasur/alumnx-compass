@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         p.locator(selector).first.click()
 
     def shot(name):
-        p.wait_for_function("document.fonts.status==='loaded'")
+        p.evaluate("document.fonts.ready")
         p.screenshot(path=d / (str(p.viewport_size["width"]) + name + ".png"))
         assert p.evaluate(
             "document.body.scrollWidth<=innerWidth && [...document.querySelectorAll('dialog[open],.reply,.job')].every(e=>e.scrollWidth<=e.clientWidth+1)"

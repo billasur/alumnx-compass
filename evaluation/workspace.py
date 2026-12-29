@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         p.locator(q).first.click()
 
     def shot(name):
-        p.wait_for_function("document.fonts.status==='loaded'")
+        p.evaluate("document.fonts.ready")
         p.screenshot(path=out / f"{p.viewport_size['width']}-{name}.png")
         result = p.evaluate(
             """()=>[...document.querySelectorAll('button,a,select,.savedRole,.home,.job')].filter(el=>el.clientHeight>0 && (el.scrollWidth>el.clientWidth+2||el.offsetHeight<44||el.offsetWidth<44)).map(el=>[el.className,el.textContent.slice(0,28),el.scrollWidth,el.clientWidth,el.offsetHeight])"""
@@ -82,9 +82,7 @@ with sync_playwright() as pw:
     p.select_option("#stageFilter", label="All")
     click(".jumpInsights")
     click(".gaps [data-do=study]")
-    p.wait_for_function(
-        "document.querySelector('.reply:last-of-type')?.textContent.includes('Accelerator week')"
-    )
+    p.locator(".reply").filter(has_text="Accelerator week").last.wait_for()
     click("nav [data-do=saved]")
     click(".savedRole .bookmark")
     assert p.locator(".savedRole").count() == 1
@@ -102,6 +100,15 @@ with sync_playwright() as pw:
     click("[data-do=confirm]")
     click("nav [data-do=saved]")
     assert p.locator("#saved .empty").count() == 1
+    click("#new")
+    p.evaluate("""async () => {
+         const blob=await (await fetch('/sample.pdf')).blob();
+         const transfer=new DataTransfer();
+         transfer.items.add(new File([blob],"fictional.pdf",{type:"application/pdf"}));
+         document.dispatchEvent(new DragEvent("drop",{dataTransfer:transfer,bubbles:true,cancelable:true}));
+    }""")
+    click("#attachNow")
+    p.wait_for_selector(".job", timeout=30000)
     assert not errors, errors
     print(
         "PASS · layout, calendar, prices, history, saving, filtering, notes, links, persistence and deletion"
