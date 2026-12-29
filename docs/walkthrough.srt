@@ -1,0 +1,155 @@
+1
+00:00:00,000 --> 00:00:03,040
+Does paying extra for placement support guarantee a job?
+
+2
+00:00:03,520 --> 00:00:08,300
+That's a question an applicant might ask before spending 25,000 rupees.
+
+3
+00:00:09,140 --> 00:00:12,540
+Here's how Alumnx Compass handles it.
+
+4
+00:00:12,840 --> 00:00:15,360
+The applicant starts by comparing the two plans.
+
+5
+00:00:15,960 --> 00:00:20,780
+Compass shows the full fees, the difference, and exactly what that extra
+
+6
+00:00:20,780 --> 00:00:21,420
+money buys.
+
+7
+00:00:22,100 --> 00:00:25,480
+Open the source to check the answer against the course guide.
+
+8
+00:00:25,800 --> 00:00:28,440
+Now ask, does that guarantee a job?
+
+9
+00:00:29,160 --> 00:00:30,600
+The answer is no.
+
+10
+00:00:31,620 --> 00:00:34,080
+Compass remembers the plan we were discussing.
+
+11
+00:00:34,900 --> 00:00:39,380
+Ask about a refund policy, and it admits the guide doesn't say.
+
+12
+00:00:39,880 --> 00:00:41,700
+Here's the other half of the decision.
+
+13
+00:00:42,280 --> 00:00:44,100
+What can I apply for today?
+
+14
+00:00:44,560 --> 00:00:48,060
+I'll use a fictional engineer with two years of experience.
+
+15
+00:00:48,640 --> 00:00:54,340
+Compass reads the document in memory and extracts skills, qualifications, and experience.
+
+16
+00:00:54,800 --> 00:00:58,080
+Only those structured facts go to the jobs portal.
+
+17
+00:00:58,880 --> 00:01:01,400
+The agent can call two search tools.
+
+18
+00:01:01,820 --> 00:01:03,320
+One looks up keywords.
+
+19
+00:01:03,320 --> 00:01:06,600
+The other finds roles for a resume.
+
+20
+00:01:07,970 --> 00:01:09,620
+Neither can post a job.
+
+21
+00:01:10,240 --> 00:01:11,640
+Look at the first result.
+
+22
+00:01:12,670 --> 00:01:17,840
+You can check which requirements appear in the resume, which ones need
+
+23
+00:01:17,840 --> 00:01:21,020
+evidence, and whether the experience range fits.
+
+24
+00:01:21,020 --> 00:01:24,340
+The job link comes directly from the portal.
+
+25
+00:01:25,080 --> 00:01:26,820
+Here's where the two journeys meet.
+
+26
+00:01:26,820 --> 00:01:31,820
+If a listing mentions a skill like LangGraph, Compass connects it
+
+27
+00:01:31,820 --> 00:01:34,000
+to the actual week that covers it.
+
+28
+00:01:35,120 --> 00:01:38,260
+The candidate can decide what to practice next.
+
+29
+00:01:38,260 --> 00:01:43,140
+Under the hood, a small language model matches questions to reviewed answers.
+
+30
+00:01:43,580 --> 00:01:45,720
+A separate calculation ranks jobs.
+
+31
+00:01:46,250 --> 00:01:50,640
+This keeps fees and eligibility rules predictable and avoids paying for a
+
+32
+00:01:50,640 --> 00:01:52,320
+generated answer on every turn.
+
+33
+00:01:52,930 --> 00:01:58,060
+In analytics, explicit ratings stay separate from the model's estimate of sentiment.
+
+34
+00:01:58,060 --> 00:02:03,760
+You can see what people asked, which questions went unanswered, and how
+
+35
+00:02:03,760 --> 00:02:05,640
+many tokens each stage processed.
+
+36
+00:02:06,160 --> 00:02:09,320
+Open a conversation to investigate a single reply.
+
+37
+00:02:09,840 --> 00:02:13,480
+Return to chat, and the context is still there on this device.
+
+38
+00:02:14,580 --> 00:02:15,580
+That's Compass.
+
+39
+00:02:15,580 --> 00:02:19,600
+From a question about fees, to a job you can actually inspect.

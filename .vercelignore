@@ -1,0 +1,14 @@
+.work
+.env*
+.venv
+.cache
+.git
+docs
+research
+app/knowledge.txt
+tests
+samples
+__pycache__
+.pytest_cache
+
+.ruff_cache
