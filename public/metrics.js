@@ -1,5 +1,91 @@
 // Export counts and service quality only. Do not export free text, IDs, files or skills.
+function attempts(t) {
+  const g = t.generation;
+  if (!g || g.status === "cached" || g.status === "cooldown") return [];
+  // Chats saved before the Groq rollout only carried a single provider.
+  return (
+    g.attempts ?? [
+      {
+        ...g,
+        provider: "Cloudflare",
+        ...t.stages.find((s) => s.name === g.model),
+      },
+    ]
+  );
+}
+function generationDetails(g) {
+  if (!g) return "";
+  const status = {
+    cached: "Cached answer",
+    cooldown: "Models paused · reviewed answer",
+    fallback: "Reviewed answer",
+    used: g.provider || "Cloudflare",
+  };
+  const heading = [g.model, status[g.status], g.ms ? Number(g.ms) + " ms" : ""]
+    .filter(Boolean)
+    .map(e)
+    .join(" · ");
+  const reason = {
+    limited: "rate limit",
+    unavailable: "unavailable",
+    rejected: "draft rejected",
+  };
+  return (
+    "<p>" +
+    heading +
+    "</p>" +
+    (g.attempts || [])
+      .filter((a) => a.status !== "used")
+      .map(
+        (a) =>
+          "<small>" +
+          e(a.model) +
+          " · " +
+          e(reason[a.status] || "skipped") +
+          "</small><br>",
+      )
+      .join("")
+  );
+}
+function modelPanel(ts) {
+  const day = Math.floor(Date.now() / 86400000);
+  const today = ts.filter((t) => Math.floor(t.at / 86400000) === day);
+  const calls = today.flatMap(attempts);
+  const cf = calls.filter((a) => a.provider === "Cloudflare");
+  const neurons = cf.reduce(
+    (sum, a) => sum + ((a.input || 0) * 9091 + (a.output || 0) * 27273) / 1e6,
+    0,
+  );
+  const groq = calls.filter((a) => a.provider === "Groq");
+  const hits = today.filter((t) => t.generation?.status === "cached").length;
+  return (
+    '<article><h3>Model usage today</h3><div class="service">' +
+    [
+      [neurons.toFixed(1), "Est. Cloudflare neurons"],
+      [
+        groq.filter((a) => a.model === "Qwen3.8 27B").length,
+        "Groq · Qwen calls",
+      ],
+      [
+        groq.filter((a) => a.model === "GPT-OSS 120B").length,
+        "Groq · GPT-OSS calls",
+      ],
+      [hits, "Cached replies"],
+    ]
+      .map(
+        ([n, label]) =>
+          "<div><b>" + n + "</b><small>" + label + "</small></div>",
+      )
+      .join("") +
+    "</div><small>Selected chats in this browser since 00:00 UTC. Account usage may be higher.</small></article>"
+  );
+}
 function rollup(ts) {
+  const calls = ts.flatMap(attempts);
+  const listPrice = (provider) =>
+    calls
+      .filter((a) => a.provider === provider)
+      .reduce((v, a) => v + (a.listUSD || 0), 0);
   const ordered = ts
     .map((t) => t.ms)
     .filter(Number.isFinite)
@@ -26,7 +112,9 @@ function rollup(ts) {
     generation: countBy(
       ts.filter((t) => t.generation).map((t) => t.generation.status),
     ),
-    cloudflareListUSD: ts.reduce((v, t) => v + (t.generation?.listUSD || 0), 0),
+    cloudflareListUSD: listPrice("Cloudflare"),
+    groqListUSD: listPrice("Groq"),
+    modelCalls: countBy(calls.map((a) => a.model)),
     modelCostUSD: ts.reduce((v, t) => v + (t.cost || 0), 0),
   };
 }

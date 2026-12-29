@@ -396,7 +396,7 @@ function usage(ts) {
       .join("") +
     '</div><p class="dim">' +
     (listPrice
-      ? "Cloudflare reported the Gemma tokens, including any discarded drafts. Estimated value before the free allowance is $" +
+      ? "Provider counts include discarded drafts. Estimated cost before free allowances is $" +
         listPrice.toFixed(6) +
         ". "
       : "") +
@@ -473,6 +473,7 @@ function dashboard() {
     bars(auto, ratings) +
     "</article></div>" +
     performancePanel(ts) +
+    modelPanel(ts) +
     "<article><h3>Conversations</h3>" +
     group
       .filter((c) => !current || current === c)
@@ -711,21 +712,7 @@ document.addEventListener("click", async (ev) => {
               : "") +
             "</small>"
           : "") +
-        (t.generation
-          ? "<p>" +
-            e(t.generation.model) +
-            " · " +
-            e(
-              {
-                used: "Cloudflare",
-                cached: "Cached answer",
-                cooldown: "Rate limit · reviewed answer",
-                fallback: "Reviewed answer used",
-              }[t.generation.status] || "Reviewed answer",
-            ) +
-            (t.generation.ms ? " · " + Number(t.generation.ms) + " ms" : "") +
-            "</p>"
-          : "") +
+        generationDetails(t.generation) +
         "<p>AI evaluated · " +
         e(t.mood) +
         "</p>" +
@@ -790,7 +777,7 @@ document.addEventListener("click", async (ev) => {
   if (action === "privacy")
     return dialog(
       "Your data",
-      "<p>Your chats and feedback stay in this browser. Deleting a chat removes its history and any jobs you saved from it.</p><p>Compass processes messages on the server. For some questions, Cloudflare receives a preset question and selected guide excerpts. It never receives your message or résumé. Alumnx Jobs receives a short search query or structured résumé summary. Compass does not retain the uploaded document.</p>",
+      "<p>Your chats and feedback stay in this browser. Deleting a chat removes its history and any jobs you saved from it.</p><p>Compass processes messages on the server. Cloudflare and our backup provider, Groq, receive only preset questions and selected guide excerpts. Neither receives your raw chat or résumé. Alumnx Jobs receives a short search query or structured résumé summary. Compass does not retain the uploaded document.</p>",
     );
   if (action === "delete" && busy)
     return dialog(

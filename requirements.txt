@@ -8,9 +8,11 @@ anyio==4.16.0
     # via
     #   fastapi
     #   httpx
+    #   httpx2
     #   mcp
     #   sse-starlette
     #   starlette
+    #   vercel-oidc
 attrs==26.1.0
     # via
     #   jsonschema
@@ -40,11 +42,14 @@ fsspec==2026.9.0
 h11==0.16.0
     # via
     #   httpcore
+    #   httpcore2
     #   uvicorn
 hf-xet==1.8.2
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
+httpcore2==2.18.4
+    # via httpx2
 httpx==0.29.0
     # via
     #   -r requirements.in
@@ -52,12 +57,18 @@ httpx==0.29.0
     #   mcp
 httpx-sse==0.4.3
     # via mcp
+httpx2==2.18.4
+    # via
+    #   vercel-cache
+    #   vercel-internal-telemetry
+    #   vercel-oidc
 huggingface-hub==1.33.0
     # via tokenizers
 idna==3.22
     # via
     #   anyio
     #   httpx
+    #   httpx2
 jsonschema==4.26.0
     # via mcp
 jsonschema-specifications==2025.9.1
@@ -122,10 +133,15 @@ tokenizers==0.22.2
     # via -r requirements.in
 tqdm==4.70.2
     # via huggingface-hub
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 typing-extensions==4.16.0
     # via
     #   anyio
     #   fastapi
+    #   httpx2
     #   huggingface-hub
     #   mcp
     #   opentelemetry-api
@@ -145,3 +161,13 @@ uvicorn==0.58.0
     # via
     #   -r requirements.in
     #   mcp
+vercel-cache==0.9.1
+    # via -r requirements.in
+vercel-headers==0.8.0
+    # via
+    #   vercel-cache
+    #   vercel-oidc
+vercel-internal-telemetry==0.9.2
+    # via vercel-cache
+vercel-oidc==0.13.1
+    # via vercel-internal-telemetry

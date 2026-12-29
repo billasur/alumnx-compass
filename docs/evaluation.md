@@ -24,6 +24,10 @@ These client timings include network delay. Two examples can guide a demo choice
 
 Open the token count on a reply to see the model, elapsed time and token breakdown. A cached reply has no new provider usage. [Mocked tests](../tests/test_conversation.py) exercise quota errors, missing credentials, timeouts and invalid drafts. Content checks catch unsupported numbers and obvious forbidden claims but cannot prove that every generated sentence follows from the notes.
 
+## Backup provider check
+
+Both Groq models answered the same preset FDE roadmap question on 30 December 2026. Qwen3.8-27B answered in 0.49 seconds and GPT-OSS-120B in 0.52 seconds. Both drafts passed the app checks. A separate Vercel deployment with Cloudflare paused served a working learner’s question through Qwen in 354 ms of provider time. These are single observations. The [regression suite](../tests/test_conversation.py) simulates a Cloudflare timeout, two rejected drafts, unavailable cache and exhausted quotas. It checks that failed drafts with reported usage still count, that a cache hit makes no new calls and that private text stays out of the preset prompt.
+
 ## Ranking experiment
 
 On 30 December 2026 IST, each fictional profile received 18 results from a single Alumnx résumé search. Each row below counts matches among the first four listings before and after reranking the exact same pool. Duplicates across profiles count separately. Only the job title, experience string and requirements are kept in the replay files.

@@ -9,3 +9,4 @@ onnxruntime
 tokenizers==0.22.2
 numpy
 mcp>=1.14,<2
+vercel-cache

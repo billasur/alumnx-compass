@@ -151,8 +151,8 @@ node(
     "Cited answer",
     [
         "Keep prices and policies fixed.",
-        "Send selected guide notes and",
-        "a preset goal for career advice.",
+        "Check the shared cache. Use only",
+        "a preset goal and guide excerpts.",
     ],
     tint=True,
 )
@@ -187,10 +187,10 @@ node(
     806,
     290,
     106,
-    "Cloudflare  /  Gemma 4",
+    "Cloudflare, then Groq",
     [
-        "Check draft. Use reviewed text",
-        "if rejected or unavailable.",
+        "Try Qwen, then GPT-OSS. If both",
+        "fail checks, use reviewed text.",
     ],
     tint=True,
 )
@@ -223,7 +223,7 @@ node(
 txt(
     48,
     1213,
-    "Server-side keys     /     No raw chat or résumé sent to Gemma     /     No document storage or posting tool",
+    "Server-side keys     /     No raw chat or résumé sent to language models     /     No document storage or posting tool",
     15,
     True,
     muted,
