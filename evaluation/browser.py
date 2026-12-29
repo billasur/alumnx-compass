@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     assert "26 February" in send("What are the fees and when does the course start?")
     click(".rate button")
     assert "couldn’t" in send("Who founded Google?")
-    click('[data-do="sample"]')
+    click('[data-do="upload"]')
     click('[data-do="demo"]')
     p.locator(".job").first.wait_for()
     assert "Saved listings" not in p.locator(".reply").last.inner_text()
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     p.locator('[data-do="profile"]').last.click()
     assert p.input_value("#years") == "3"
     p.keyboard.press("Escape")
-    click("header [data-do=menu]")
+
     click("nav [data-do=analytics]")
     with p.expect_download() as file:
         click("#export")

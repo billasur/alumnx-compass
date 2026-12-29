@@ -56,7 +56,10 @@ For the optional browser check, use a machine with Chrome and run the following 
 ```sh
 python -m pip install playwright
 python evaluation/browser.py https://alumnx-compass-eight.vercel.app
+python evaluation/workspace.py https://alumnx-compass-eight.vercel.app
 ```
+
+The workspace check also downloads the schedule, compares plans, searches history, verifies saved roles after a reload and checks that deleting the source conversation removes its bookmarks. The clipboard test runs inside a temporary browser context.
 
 ## Questions to try
 

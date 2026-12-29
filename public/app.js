@@ -40,50 +40,6 @@ function icon(name, size = 20) {
 document
   .querySelectorAll("[data-icon]")
   .forEach((x) => (x.innerHTML = icon(x.dataset.icon)));
-const motif = [
-  "Send",
-  "BookOpen",
-  "Sparkles",
-  "GraduationCap",
-  "CloudSun",
-  "Lightbulb",
-  "Flag",
-  "MessageCircle",
-  "Coffee",
-  "BriefcaseBusiness",
-  "Compass",
-  "CodeXml",
-  "Rocket",
-  "Mountain",
-  "Stars",
-  "Globe",
-  "Heart",
-  "NotebookPen",
-  "Shapes",
-  "Route",
-];
-const strokes = motif
-  .map(
-    (m, i) =>
-      '<g transform="translate(' +
-      ((i % 5) * 70 + 10 + (Math.floor(i / 5) % 2) * 30) +
-      " " +
-      (Math.floor(i / 5) * 64 + 11) +
-      ") rotate(" +
-      (((i * 19) % 45) - 22) +
-      ' 12 12)">' +
-      icon(m, 23 + (i % 3) * 3) +
-      '<circle cx="39" cy="37" r="1.7" fill="currentColor"/></g>',
-  )
-  .join("");
-const wallpaper =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="350" height="256" color="#276c5c" opacity=".072">' +
-  strokes +
-  "</svg>";
-document.documentElement.style.setProperty(
-  "--wall",
-  'url("data:image/svg+xml,' + encodeURIComponent(wallpaper) + '")',
-);
 function btn(action, label, inside, extra = "") {
   return (
     '<button data-do="' +
@@ -155,14 +111,19 @@ function theme(mode) {
   document.documentElement.dataset.theme = mode;
   $("#theme").innerHTML = icon(mode === "dark" ? "Sun" : "Moon", 19);
 }
-theme(
-  localStorage.getItem("theme") ||
-    (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"),
-);
+theme(document.documentElement.dataset.theme);
+function showHistory(open) {
+  $("#side").hidden = !open;
+  document.body.classList.toggle("menu", open);
+  $('header [data-do="menu"]').setAttribute("aria-expanded", String(open));
+  $("#shade").hidden = !open;
+  if (open) $("#filter").focus();
+}
 function historyList() {
   const filter = $("#filter").value.toLowerCase();
   $("#history").innerHTML =
     chats
+      .filter((c) => c.turns.length)
       .filter(
         (c) =>
           !filter ||
@@ -192,32 +153,17 @@ function historyList() {
             '"',
         );
       })
-      .join("") || '<p class="dim">No matching chats</p>';
+      .join("") ||
+    '<p class="dim">' +
+      (filter ? "No matching chats" : "Your conversations will appear here.") +
+      "</p>";
 }
 $("#filter").oninput = historyList;
-function welcome() {
+function jobCard(j, isMatch, saved = false) {
   return (
-    '<article class="welcome"><img src="/trail.svg" alt="A winding path through green hills to a summit flag"><div><h1>Hi, I’m Compass</h1><p>I can help you explore Alumnx programs and find jobs that fit your skills.</p></div>' +
-    [
-      ["GraduationCap", "Explore programs", "Explore programs"],
-      ["BriefcaseBusiness", "Find jobs", "Find AI Engineer jobs"],
-      ["FileText", "Match my résumé", "Upload résumé"],
-    ]
-      .map(([i, l, q]) =>
-        btn(
-          "ask",
-          l,
-          icon(i, 21) + l + icon("ChevronRight", 17),
-          'data-q="' + q + '"',
-        ),
-      )
-      .join("") +
-    "</article>"
-  );
-}
-function jobCard(j, isMatch) {
-  return (
-    '<div class="job"><h3>' +
+    '<div class="job">' +
+    saveButton(j) +
+    "<h3>" +
     e(j.title) +
     '</h3><div class="dim">' +
     e([j.company, j.location, j.mode, j.exp].filter(Boolean).join(" · ")) +
@@ -236,7 +182,7 @@ function jobCard(j, isMatch) {
     (j.check !== "Experience unverified" ? "<p>" + e(j.check) + "</p>" : "") +
     (j.bridge
       ? btn(
-          "ask",
+          saved ? "study" : "ask",
           "View syllabus",
           icon("BookOpen", 16) + e(j.bridge.skill) + " · Week " + j.bridge.week,
           'data-q="What is taught in week ' +
@@ -257,9 +203,10 @@ function turn(t, i) {
     time(t.at) +
     icon("CheckCheck", 16) +
     "</time></div>" +
-    '<article class="reply"><p>' +
-    e(t.answer) +
-    "</p>" +
+    '<article class="reply" data-turn="' +
+    i +
+    '">' +
+    programContent(t) +
     jobList(t, i) +
     '<div class="links">' +
     t.links.map((l) => link(l.url, l.title)).join("") +
@@ -298,30 +245,45 @@ function turn(t, i) {
 function render(scroll = true) {
   const on = view === "chats",
     ts = active.turns;
-  $("main").classList.toggle("analytics", !on);
-  $("#analysis").hidden = on;
-  $("header strong").textContent = on ? "Alumnx Compass" : "Analytics";
-  $("header small").textContent = on
-    ? "AI career assistant"
-    : "Conversations on this device";
-  document
-    .querySelectorAll("nav button")
-    .forEach((b) => b.classList.toggle("selected", b.dataset.do === view));
-  $("#actions").innerHTML = on
-    ? btn(
-        "usage",
-        "Conversation usage",
-        icon("Activity", 18) + "<span>" + format(tokens(ts)) + " tokens</span>",
-        'class="meter"',
-      ) + btn("more", "Chat options", icon("EllipsisVertical"))
-    : btn("chats", "Back to chat", icon("ArrowLeft") + " Chat");
+  const start = on && !ts.length && pending?.id !== active.id;
+  $("main").className = on ? (start ? "start" : "talk") : view;
+  $("#analysis").hidden = view !== "analytics";
+  $("#saved").hidden = view !== "saved";
+  $(".identity strong").textContent =
+    ts[0]?.q || pending?.q || "Alumnx Compass";
+  $(".identity small").textContent = ts.length
+    ? ts.length +
+      " " +
+      (ts.length === 1 ? "reply" : "replies") +
+      " · This browser"
+    : "Alumnx Compass";
+  $("#q").placeholder = start
+    ? "Ask about a program or find a job…"
+    : "Type a message…";
+  document.querySelectorAll("nav button").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.do === view);
+    if (b.dataset.do === view) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  $("#actions").innerHTML =
+    btn(
+      "usage",
+      "Conversation usage",
+      icon("Activity", 18) + "<span>" + format(tokens(ts)) + " tokens</span>",
+      'class="meter"',
+    ) + btn("more", "Chat options", icon("EllipsisVertical"));
   historyList();
-  if (!on) return dashboard();
+  countSaved();
+  if (view === "saved") return shortlist();
+  if (view === "analytics") return dashboard();
+  if (start) {
+    $("#messages").innerHTML = "";
+    return;
+  }
   let date = active.created;
   const dateTag = (t) => '<div class="day">' + day(t) + "</div>";
   $("#messages").innerHTML =
     dateTag(date) +
-    (ts.length ? "" : welcome()) +
     ts
       .map((t, i) => {
         const x = day(date) !== day(t.at) ? dateTag(t.at) : "";
@@ -433,6 +395,20 @@ function dashboard() {
   let group = chats.filter((c) => c.turns.length),
     current = group.find((c) => c.id === scope),
     ts = (current ? [current] : group).flatMap((c) => c.turns);
+  if (!ts.length) {
+    $("#analysis").innerHTML =
+      '<div class="empty">' +
+      icon("ChartNoAxesCombined", 35) +
+      "<h1>Chat analytics</h1><p>Ask a question to see usage and feedback here.</p>" +
+      btn(
+        "chats",
+        "Start a chat",
+        "Start a chat " + icon("ArrowRight", 17),
+        'class="primary"',
+      ) +
+      "</div>";
+    return;
+  }
   const categories = ts.map((t) => t.category),
     human = ts.map((t) => t.rating).filter(Boolean),
     auto = ts.filter((t) => !t.rating).map((t) => t.mood);
@@ -451,19 +427,18 @@ function dashboard() {
       )
       .join("") +
     "</select></div>" +
-    (!ts.length
-      ? "<p>Ask a question to start tracking usage and feedback.</p>"
-      : "") +
     stats(ts) +
     '<div class="plots"><article><h3>Question types</h3>' +
     bars(categories, [...new Set(categories)]) +
     "</article><article><h3>Human provided</h3><small>" +
     human.length +
-    " explicit ratings</small>" +
+    (human.length === 1 ? " explicit rating" : " explicit ratings") +
+    "</small>" +
     bars(human, ratings) +
     "</article><article><h3>AI evaluated</h3><small>" +
     auto.length +
-    " unrated turns</small>" +
+    (auto.length === 1 ? " unrated turn" : " unrated turns") +
+    "</small>" +
     bars(auto, ratings) +
     "</article></div>" +
     performancePanel(ts) +
@@ -478,7 +453,7 @@ function dashboard() {
             e(title(c)) +
             "<small>" +
             c.turns.length +
-            " questions · " +
+            (c.turns.length === 1 ? " question · " : " questions · ") +
             format(tokens(c.turns)) +
             " tokens · Last sentiment " +
             e(c.turns.at(-1).rating || c.turns.at(-1).mood) +
@@ -584,8 +559,33 @@ document.addEventListener("click", async (ev) => {
   const { do: action, id, q, i, r } = b.dataset,
     c = chats.find((x) => x.id === id),
     t = active.turns[i];
-  if (action === "menu") return document.body.classList.add("menu");
-  document.body.classList.remove("menu");
+  if (action === "menu") return showHistory($("#side").hidden);
+  if (action === "close" && !$("#modal").open) return showHistory(false);
+  if (
+    action === "open" ||
+    action === "new" ||
+    action === "analytics" ||
+    action === "saved" ||
+    action === "chats"
+  )
+    showHistory(false);
+  if (action === "calendar") return classCalendar();
+  if (action === "bookmark") return toggleJob(b);
+  if (action === "source") {
+    openChat(c);
+    document
+      .querySelector('.reply[data-turn="' + b.dataset.turn + '"]')
+      ?.scrollIntoView({ block: "start" });
+    return;
+  }
+  if (action === "study") {
+    view = "chats";
+    return ask(q);
+  }
+  if (action === "searchJobs") {
+    view = "chats";
+    return ask("Find AI Engineer jobs");
+  }
   $("#modal").close();
   if (action === "close") return;
   if (action === "nextJobs") {
@@ -600,7 +600,7 @@ document.addEventListener("click", async (ev) => {
   if (action === "theme") {
     const m =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("theme", m);
+    localStorage.setItem("compass.appearance", m);
     theme(m);
     return;
   }
@@ -611,16 +611,16 @@ document.addEventListener("click", async (ev) => {
     return openChat(a);
   }
   if (action === "open") return openChat(c);
-  if (["chats", "analytics"].includes(action)) {
+  if (["chats", "analytics", "saved"].includes(action)) {
     view = action;
     scope = "all";
     return render();
   }
   if (action === "ask" && q !== "Upload résumé") return ask(q);
-  if (action === "upload" || action === "sample" || q === "Upload résumé")
+  if (action === "upload" || q === "Upload résumé")
     return dialog(
       "Match your résumé",
-      '<p>Use your own résumé or the fictional sample. Only skills, experience and qualifications go to Alumnx Jobs. The uploaded file is discarded after parsing.</p><p class="dim">PDF or Word (.docx) · Up to 3 MB · 10 pages</p>' +
+      '<p>Use your own résumé or try the fictional sample. We discard the file after reading it and send only your skills, experience and degree to Alumnx Jobs.</p><p class="dim">PDF (up to 10 pages) or Word (.docx) · 3 MB max</p>' +
         btn(
           "choose",
           "Choose file",
@@ -636,9 +636,9 @@ document.addEventListener("click", async (ev) => {
         link("/sample.pdf", "Preview sample PDF"),
     );
   if (action === "choose") return $("#file").click();
-  if (action === "demo") {
-    const f = await fetch("/sample.pdf");
-    if (!f.ok)
+  if (action === "demo" || action === "sample") {
+    const f = await fetch("/sample.pdf").catch(() => null);
+    if (!f?.ok)
       return dialog("Sample unavailable", "Please attach a PDF or DOCX.");
     view = "chats";
     return ask(
@@ -735,7 +735,7 @@ document.addEventListener("click", async (ev) => {
   if (action === "privacy")
     return dialog(
       "Your data",
-      "<p>Chats, extracted profile details and feedback stay in this browser. Delete a chat to clear its history and analytics. Avoid using shared devices.</p><p>Messages are processed on the server. Only a short job query or structured résumé summary is sent to Alumnx Jobs. Compass does not retain the uploaded document.</p>",
+      "<p>Your chats and feedback stay in this browser. Deleting a chat removes its history and any jobs you saved from it.</p><p>Messages are processed on the server. Only a short job query or structured résumé summary is sent to Alumnx Jobs. Compass does not retain the uploaded document.</p>",
     );
   if (action === "delete" && busy)
     return dialog(
@@ -745,7 +745,7 @@ document.addEventListener("click", async (ev) => {
   if (action === "delete" && !busy)
     return dialog(
       "Delete this chat?",
-      "<p>This removes its history, profile and feedback from this browser.</p>" +
+      "<p>This removes the conversation, extracted profile, feedback and jobs saved from it.</p>" +
         btn(
           "confirm",
           "Delete permanently",
@@ -759,17 +759,55 @@ document.addEventListener("click", async (ev) => {
     openChat(chats[0]);
   }
 });
-$("#file").onchange = (ev) => {
-  const f = ev.target.files[0];
-  ev.target.value = "";
+function attach(f) {
   if (!f) return;
+  if (!/\.(pdf|docx)$/i.test(f.name))
+    return dialog("Unsupported file", "Choose a PDF or Word (.docx) file.");
   if (f.size > 3000000)
     return dialog("File too large", "Choose a file up to 3 MB.");
   view = "chats";
   ask("Match my résumé · " + f.name.split(".").pop().toUpperCase(), f);
+}
+$("#file").onchange = (ev) => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  attach(f);
+};
+function confirmFile(f) {
+  if (!f || busy) return;
+  dialog(
+    "Match this résumé?",
+    '<p>Use only your own résumé or a fictional sample. Alumnx Jobs receives your skills, degree and experience. We discard the file.</p><button id="attachNow" class="primary">Match résumé</button>',
+  );
+  $("#attachNow").onclick = () => {
+    $("#modal").close();
+    attach(f);
+  };
+}
+document.addEventListener("dragover", (ev) => {
+  if (ev.dataTransfer.types.includes("Files")) {
+    ev.preventDefault();
+    $("#dropHint").hidden = false;
+  }
+});
+document.addEventListener("dragleave", (ev) => {
+  if (!ev.relatedTarget) $("#dropHint").hidden = true;
+});
+document.addEventListener("drop", (ev) => {
+  ev.preventDefault();
+  $("#dropHint").hidden = true;
+  confirmFile(ev.dataTransfer.files[0]);
+});
+$("#q").onpaste = (ev) => {
+  const file = ev.clipboardData.files[0];
+  if (file) {
+    ev.preventDefault();
+    confirmFile(file);
+  }
 };
 $("#compose").onsubmit = (ev) => {
   ev.preventDefault();
+  if (!$("#q").value.trim()) return $("#q").focus();
   ask($("#q").value.trim());
 };
 $("#q").onkeydown = (ev) => {
@@ -783,7 +821,11 @@ $("#q").oninput = (ev) => {
   ev.target.style.height = Math.min(120, ev.target.scrollHeight) + "px";
 };
 document.onkeydown = (ev) => {
-  if (ev.key === "Escape") document.body.classList.remove("menu");
+  if (ev.key === "Escape" && !$("#modal").open) showHistory(false);
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === "k" && !$("#modal").open) {
+    ev.preventDefault();
+    showHistory($("#side").hidden);
+  }
 };
 $("#modal").onclick = (ev) => {
   if (ev.target === $("#modal")) $("#modal").close();

@@ -62,7 +62,7 @@ function compareMatches(t) {
   const options = [...gaps.entries()].sort((a, b) => b[1].n - a[1].n);
   dialog(
     "Compare matches",
-    '<p class="dim compact">Ranked by documented skills and experience. Points are a sorting aid, not hiring odds.</p>' +
+    '<p class="dim compact">Scores compare your résumé with each listing. They can’t predict hiring decisions.</p>' +
       (options.length
         ? '<label class="field">What if I learn a skill?<select id="simulate"><option value="">Current résumé</option>' +
           options
@@ -123,7 +123,7 @@ function compareMatches(t) {
           rows.filter((j) => j.delta).length +
           " of " +
           rows.length +
-          " scores improve. Your saved profile stays unchanged.</p>"
+          " scores improve. Your profile stays the same.</p>"
         : "") +
       (bridge
         ? btn(
@@ -201,7 +201,7 @@ async function editProfile(t) {
   const selected = new Set(profile.skills);
   dialog(
     "Review profile",
-    '<p class="dim compact">Correct the details for a new Alumnx search. Earlier matches will stay in this chat.</p><div class="profileFields"><label class="field">Years of experience<input id="years" type="number" min="0" max="80" step="0.01" placeholder="Unknown" value="' +
+    '<p class="dim compact">Edit your profile to run a new search. Earlier results stay in this chat.</p><div class="profileFields"><label class="field">Years of experience<input id="years" type="number" min="0" max="80" step="0.01" placeholder="Unknown" value="' +
       e(profile.years ?? "") +
       '"></label><label class="field">Qualification<select id="degree"><option value="">Unknown</option>' +
       options.degrees
