@@ -18,11 +18,14 @@ function savedJobs() {
     )
     .sort((a, b) => b.j.savedAt - a.j.savedAt);
 }
+function bookmarkLabel(job, saved) {
+  return (saved ? "Remove from saved jobs" : "Save job") + " · " + job.title;
+}
 function saveButton(j) {
   const saved = savedJobs().some((entry) => entry.j.url === j.url);
   return btn(
     "bookmark",
-    (saved ? "Remove from saved jobs" : "Save job") + " · " + j.title,
+    bookmarkLabel(j, saved),
     icon(saved ? "BookmarkCheck" : "Bookmark", 19),
     'class="bookmark" aria-pressed="' + saved + '" data-url="' + e(j.url) + '"',
   );
@@ -51,7 +54,12 @@ function toggleJob(button) {
     const job = active.turns[
       Number(b.closest("[data-turn]").dataset.turn)
     ].jobs.find((j) => j.url === url);
-    b.outerHTML = saveButton(job);
+    // Keep keyboard focus on the original control as its state changes.
+    b.setAttribute("aria-pressed", String(!saved));
+    b.title = bookmarkLabel(job, !saved);
+    b.setAttribute("aria-label", b.title);
+    b.innerHTML = icon(saved ? "Bookmark" : "BookmarkCheck", 19);
+    if (!saved && b === button) b.firstElementChild.classList.add("marked");
   });
   countSaved();
 }

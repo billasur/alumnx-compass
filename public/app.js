@@ -112,6 +112,23 @@ function theme(mode) {
   $("#theme").innerHTML = icon(mode === "dark" ? "Sun" : "Moon", 19);
 }
 theme(document.documentElement.dataset.theme);
+function motionControl() {
+  syncMotion();
+  const b = $("#motion"),
+    still = root.classList.contains("still");
+  b.hidden = reduced.matches || Boolean(navigator.connection?.saveData);
+  b.title = still ? "Play animations" : "Pause animations";
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = icon(still ? "Play" : "Pause", 17);
+}
+motionControl();
+reduced.addEventListener("change", motionControl);
+navigator.connection?.addEventListener("change", motionControl);
+function visibility() {
+  root.classList.toggle("asleep", document.hidden);
+}
+visibility();
+document.addEventListener("visibilitychange", visibility);
 function showHistory(open) {
   $("#side").hidden = !open;
   document.body.classList.toggle("menu", open);
@@ -242,7 +259,7 @@ function turn(t, i) {
     "</div>"
   );
 }
-function render(scroll = true) {
+function render(scroll = true, entering = null) {
   const on = view === "chats",
     ts = active.turns;
   const start = on && !ts.length && pending?.id !== active.id;
@@ -307,6 +324,7 @@ function render(scroll = true) {
             .join("") +
           "</div>"
         : "");
+  if (entering) $("#messages").querySelector(entering)?.classList.add("arrive");
   if (scroll) {
     const thread = $("#thread");
     thread.scrollTop = thread.scrollHeight;
@@ -515,7 +533,8 @@ async function ask(q, file = null, edited = null) {
   $("#q").value = "";
   $("#q").style.height = "";
   $("#send").disabled = true;
-  render();
+  render(true, ".mine:has(+ .loading)");
+  let received = false;
   try {
     const r = await fetch("/api/chat", {
       method: "POST",
@@ -526,6 +545,7 @@ async function ask(q, file = null, edited = null) {
     const result = await r.json();
     if (!r.ok) throw Error(result.detail);
     ts.push({ ...result, q, at });
+    received = true;
     chats = [c, ...chats.filter((x) => x !== c)];
     save();
   } catch (err) {
@@ -542,7 +562,7 @@ async function ask(q, file = null, edited = null) {
     pending = null;
     busy = false;
     $("#send").disabled = false;
-    render();
+    render(true, received && c === active ? ".reply:last-of-type" : null);
   }
 }
 function openChat(c) {
@@ -597,6 +617,13 @@ document.addEventListener("click", async (ev) => {
   }
   if (action === "compare") return compareMatches(t);
   if (action === "profile") return editProfile(t);
+  if (action === "motion") {
+    localStorage.setItem(
+      "compass.motion",
+      root.classList.contains("still") ? "on" : "off",
+    );
+    return motionControl();
+  }
   if (action === "theme") {
     const m =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";

@@ -62,4 +62,14 @@ English is the intended language. Use text-based PDF files of at most 10 pages o
 
 The [architecture source](docs/architecture.py) uses ReportLab and built-in fonts. From the repository root run `python -m pip install reportlab` and `python docs/architecture.py` to regenerate the PDF.
 
+### Motion
+
+The dark home screen uses [a Bloodshot scene](motion/compass_sky.blood) for the meteor. The browser runs its exported keyframes in [the existing stylesheet](public/style.css). The stars and compass use CSS, and the sky stops running when a chat opens. The pause button remembers your choice. Reduced motion and supported data saver settings disable motion automatically.
+
+To reproduce the keyframes, copy the scene into a configured Bloodshot checkout under `src/examples/flagship/`. From that checkout, run `./scripts/bloodshot verify compass_sky` and copy `target/compass_sky.css` over the `@keyframes meteor` block. The 72-frame scene covers the first 1.2 seconds of the 12-second loop. Keep the duration in sync with the scene clock. Bloodshot and rendered frames stay outside the deployment.
+
+With Playwright and Chrome installed, run `python evaluation/motion.py http://127.0.0.1:8000` against a running app to exercise the animations and their disabled states.
+
+### Credits
+
 The frontend bundles DM Sans and Lucide under their respective [font](public/font-license.txt) and [icon](public/icons-license.txt) licenses. The lunar background is AI-generated. The walkthrough uses synthetic narration over a recording of the app. This is an independent project, not an official Alumnx service.

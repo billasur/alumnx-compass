@@ -1,0 +1,77 @@
+/// Compass sky. A cold meteor burns out above the lunar horizon.
+namespace bloodshot.compass_sky
+
+priv const INK: ui.Color = ui.Color.srgb(5u8, 8u8, 13u8, 1.0)
+priv const ICE: ui.Color = ui.Color.srgb(183u8, 218u8, 255u8, 1.0)
+priv const CORE: ui.Color = ui.Color.srgb(248u8, 252u8, 255u8, 1.0)
+
+// One percentage point on the browser timeline is 120 ms.
+priv const PEAK: u64 = 2
+priv const DIM: u64 = 6
+priv const END: u64 = 10
+priv const BRIGHT: i32 = 92
+priv const FAINT: i32 = 58
+priv fn stamp(p: u64) -> u64 { bloodshot.ms(120 * p) }
+
+@derive(Copy)
+pub struct Sky { pub dx: i32, pub dy: i32, pub tail: i32 }
+
+// Export offsets on the 12 s page clock. The remaining 90% is a dark hold.
+priv fn export_css(s: Sky) needs { std.sys.Fs } fails { bloodshot.Error } {
+    let css = "@keyframes meteor { 0% { opacity: 0; translate: 0 0; } $PEAK% { opacity: 0.$BRIGHT; } $DIM% { opacity: 0.$FAINT; } $END%, 100% { opacity: 0; translate: ${s.dx}px ${s.dy}px; } }"
+    bloodshot.write_text_file("target/compass_sky.css", css)?
+}
+
+priv fn dot(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, r: f32, ink: ui.Color) {
+    let rect = ui.Rect.new(x - r, y - r, r * 2.0, r * 2.0)
+    let _ = bloodshot.draw_panel_spec(mut v, key, rect, bloodshot.PanelSpec { radius: r, fill: ink })
+}
+
+impl bloodshot.Painter for Sky {
+    fn draw(s: Sky, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let travel = bloodshot.ramp(t, 0, stamp(END))
+        let peak = BRIGHT.to_f32() / 100.0
+        let dim = FAINT.to_f32() / 100.0
+        let light = peak * bloodshot.ramp(t, 0, stamp(PEAK))
+            - (peak - dim) * bloodshot.ramp(t, stamp(PEAK), stamp(DIM - PEAK))
+            - dim * bloodshot.ramp(t, stamp(DIM), stamp(END - DIM))
+        let x = 550.0 + s.dx.to_f32() * travel
+        let y = 244.0 + s.dy.to_f32() * travel
+        let st = v.style(ui.Style { bg: .Some(INK) })
+        v.stack("sky", ui.Box { style: st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            for i in 0..120 {
+                let u = i.to_f32() / 120.0
+                let d = s.tail.to_f32() * u
+                let ink = bloodshot.mix_color(INK, ICE, light * (1.0 - u) * (1.0 - u))
+                dot(mut v, "trail$i", x + d, y + d * s.dy.to_f32() / s.dx.to_f32(), 0.7, ink)
+            }
+            dot(mut v, "halo", x, y, 3.6, bloodshot.mix_color(INK, ICE, light * 0.12))
+            dot(mut v, "head", x, y, 1.55, bloodshot.mix_color(INK, CORE, light))
+        }
+    }
+}
+
+priv fn film() -> bloodshot.Scene<Sky> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let sky = Sky { dx: -192, dy: 72, tail: 96 }
+    export_css(sky)?
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Ignition")
+    seq.seek(stamp(PEAK))
+    let _ = seq.beat("Peak")
+    seq.seek(stamp(DIM))
+    let _ = seq.beat("Burnout")
+    seq.seek(stamp(END))
+    bloodshot.Scene<Sky> {
+        title: "Compass sky", duration_ns: stamp(END), rig: sky
+        spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(film()?) } catch {
+            e => { std.sys.Stdio.eprintln("Compass sky: ${e.detail}"); 1u8 }
+        }
+    }
+}
