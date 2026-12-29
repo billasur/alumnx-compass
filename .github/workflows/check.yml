@@ -18,4 +18,5 @@ jobs:
       - run: python models.py && python -m app.encoder
       - run: python -m pytest -q
       - run: python -m evaluation.benchmark && python -m evaluation.benchmark --holdout
+      - run: python -m evaluation.report
       - run: for file in public/*.js; do node --check "$file" || exit 1; done

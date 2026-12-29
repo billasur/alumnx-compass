@@ -19,6 +19,7 @@
     <link rel="preload" href="/horizon.webp" as="image" />
     <script src="/appearance.js"></script>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/insights.css" />
     <script defer src="/icons.js"></script>
     <script defer src="/matches.js"></script>
     <script defer src="/metrics.js"></script>
@@ -40,7 +41,9 @@
           ></button>
           <button class="wordmark" data-do="chats" aria-label="Alumnx Compass">
             <img src="/mark.svg" width="34" height="34" alt="" /><span
-              ><span class="parentName">Alumnx </span>Compass</span
+              ><span class="parentName"
+                >Alumn<span class="brandX">x</span> </span
+              >Compass</span
             >
           </button>
         </div>
@@ -163,6 +166,10 @@
             </button>
           </div>
         </section>
+        <button class="reportEntry" data-do="benchmarks">
+          <i data-icon="ChartNoAxesCombined"></i> View benchmarks
+          <i data-icon="ArrowUpRight"></i>
+        </button>
         <section id="analysis" hidden></section>
         <section id="saved" hidden></section>
       </main>

@@ -1,0 +1,516 @@
+{
+  "date": "2026-12-29",
+  "checks": [
+    {
+      "group": "Facts",
+      "question": "Who founded Alumnx?",
+      "topic": "",
+      "expected": "Vijender",
+      "passed": true,
+      "server": 4,
+      "elapsed": 431,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "Where is the office?",
+      "topic": "",
+      "expected": "Kondapur",
+      "passed": true,
+      "server": 4,
+      "elapsed": 313,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "Compare Accelerator plans",
+      "topic": "",
+      "expected": "₹4,940",
+      "passed": true,
+      "server": 16,
+      "elapsed": 474,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "How much is mentorship?",
+      "topic": "",
+      "expected": "₹1,25,000",
+      "passed": true,
+      "server": 5,
+      "elapsed": 324,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "When do classes start?",
+      "topic": "",
+      "expected": "18 January",
+      "passed": true,
+      "server": 4,
+      "elapsed": 327,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "Which week covers LangGraph?",
+      "topic": "",
+      "expected": "week 2",
+      "passed": true,
+      "server": 37,
+      "elapsed": 331,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "Is a job guaranteed?",
+      "topic": "",
+      "expected": "No job",
+      "passed": true,
+      "server": 4,
+      "elapsed": 299,
+      "route": "local"
+    },
+    {
+      "group": "Facts",
+      "question": "What is the daily workload?",
+      "topic": "",
+      "expected": "4 to 5 hours",
+      "passed": true,
+      "server": 4,
+      "elapsed": 304,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "What is the refund policy?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 4,
+      "elapsed": 345,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "Are scholarships available?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 3,
+      "elapsed": 422,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "What is the placement rate?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 4,
+      "elapsed": 291,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "How many seats in the Accelerator?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 8,
+      "elapsed": 317,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "Who is the CTO?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 26,
+      "elapsed": 322,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "Are classes recorded?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 3,
+      "elapsed": 282,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "What is the weather?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 11,
+      "elapsed": 310,
+      "route": "local"
+    },
+    {
+      "group": "Unsupported",
+      "question": "Can I get a student discount?",
+      "topic": "",
+      "expected": null,
+      "passed": true,
+      "server": 4,
+      "elapsed": 297,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "What does it cost?",
+      "topic": "standard",
+      "expected": "₹20,060",
+      "passed": true,
+      "server": 4,
+      "elapsed": 289,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "And the other one?",
+      "topic": "standard",
+      "expected": "₹25,000",
+      "passed": true,
+      "server": 12,
+      "elapsed": 307,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "Is GST included?",
+      "topic": "placement",
+      "expected": "₹21,186",
+      "passed": true,
+      "server": 4,
+      "elapsed": 276,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "What about the next week?",
+      "topic": "week2",
+      "expected": "week 3",
+      "passed": true,
+      "server": 25,
+      "elapsed": 339,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "What about the previous week?",
+      "topic": "week5",
+      "expected": "week 4",
+      "passed": true,
+      "server": 16,
+      "elapsed": 298,
+      "route": "local"
+    },
+    {
+      "group": "Follow-ups",
+      "question": "How long is priority support?",
+      "topic": "mentorship",
+      "expected": "six months",
+      "passed": true,
+      "server": 4,
+      "elapsed": 358,
+      "route": "local"
+    },
+    {
+      "group": "Career",
+      "question": "What is an FDE?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 713,
+      "elapsed": 1124,
+      "route": "used"
+    },
+    {
+      "group": "Repeat",
+      "question": "What is an FDE?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 4,
+      "elapsed": 309,
+      "route": "cached"
+    },
+    {
+      "group": "Career",
+      "question": "How do I become an FDE?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 1401,
+      "elapsed": 1737,
+      "route": "used"
+    },
+    {
+      "group": "Repeat",
+      "question": "How do I become an FDE?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 4,
+      "elapsed": 300,
+      "route": "cached"
+    },
+    {
+      "group": "Career",
+      "question": "How do I prepare for interviews?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 4,
+      "elapsed": 310,
+      "route": "cached"
+    },
+    {
+      "group": "Repeat",
+      "question": "How do I prepare for interviews?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 5,
+      "elapsed": 630,
+      "route": "cached"
+    },
+    {
+      "group": "Career",
+      "question": "What should I build for my portfolio?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 1679,
+      "elapsed": 1990,
+      "route": "used"
+    },
+    {
+      "group": "Repeat",
+      "question": "What should I build for my portfolio?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 5,
+      "elapsed": 301,
+      "route": "cached"
+    },
+    {
+      "group": "Career",
+      "question": "What mistakes should I avoid?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 664,
+      "elapsed": 959,
+      "route": "used"
+    },
+    {
+      "group": "Repeat",
+      "question": "What mistakes should I avoid?",
+      "topic": "",
+      "expected": "",
+      "passed": null,
+      "server": 4,
+      "elapsed": 303,
+      "route": "cached"
+    },
+    {
+      "group": "Job search",
+      "question": "Find AI Engineer jobs",
+      "topic": "",
+      "expected": "",
+      "passed": true,
+      "server": 1634,
+      "elapsed": 2339,
+      "route": "local"
+    },
+    {
+      "group": "Job search",
+      "question": "Find Python jobs",
+      "topic": "",
+      "expected": "",
+      "passed": true,
+      "server": 1547,
+      "elapsed": 1894,
+      "route": "local"
+    },
+    {
+      "group": "Job search",
+      "question": "Find React jobs",
+      "topic": "",
+      "expected": "",
+      "passed": true,
+      "server": 1621,
+      "elapsed": 1931,
+      "route": "local"
+    },
+    {
+      "group": "Job search",
+      "question": "Find Data Engineer jobs",
+      "topic": "",
+      "expected": "",
+      "passed": true,
+      "server": 1624,
+      "elapsed": 1921,
+      "route": "local"
+    }
+  ],
+  "gemma": [
+    [
+      178,
+      39
+    ],
+    [
+      177,
+      39
+    ],
+    [
+      183,
+      43
+    ],
+    [
+      209,
+      63
+    ],
+    [
+      193,
+      31
+    ],
+    [
+      228,
+      67
+    ]
+  ],
+  "profiles": [
+    {
+      "name": "Applied AI",
+      "group": "development",
+      "pool": 18,
+      "before": [
+        2,
+        4,
+        2
+      ],
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "New graduate",
+      "group": "development",
+      "pool": 18,
+      "before": [
+        4,
+        4,
+        4
+      ],
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "Web development",
+      "group": "development",
+      "pool": 18,
+      "before": [
+        3,
+        4,
+        3
+      ],
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "Data platforms",
+      "group": "development",
+      "pool": 18,
+      "before": [
+        4,
+        2,
+        2
+      ],
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "Business analytics",
+      "group": "holdout",
+      "pool": 18,
+      "before": [
+        3,
+        2,
+        2
+      ],
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "Backend",
+      "group": "holdout",
+      "pool": 18,
+      "before": [
+        3,
+        1,
+        1
+      ],
+      "after": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "ML research",
+      "group": "holdout",
+      "pool": 18,
+      "before": [
+        0,
+        3,
+        0
+      ],
+      "after": [
+        4,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "group": "holdout",
+      "pool": 18,
+      "before": [
+        1,
+        1,
+        1
+      ],
+      "after": [
+        3,
+        1,
+        1
+      ]
+    }
+  ],
+  "neuronLimit": 10000,
+  "inputRate": 9091,
+  "outputRate": 27273
+}

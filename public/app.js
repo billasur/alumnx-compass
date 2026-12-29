@@ -260,6 +260,8 @@ function turn(t, i) {
   );
 }
 function render(scroll = true, entering = null) {
+  if (view !== "analytics" && Object.hasOwn(sections, location.hash.slice(1)))
+    history.replaceState(null, "", location.pathname + location.search);
   const on = view === "chats",
     ts = active.turns;
   const start = on && !ts.length && pending?.id !== active.id;
@@ -350,6 +352,7 @@ function dialog(name, body) {
   $("#modal").scrollTop = 0;
 }
 function stats(ts) {
+  const cost = ts.reduce((sum, t) => sum + (t.cost || 0), 0);
   let a = total(ts, "input"),
     b = total(ts, "output");
   return (
@@ -358,17 +361,14 @@ function stats(ts) {
       [ts.length, "Questions"],
       [format(a), "Input tokens"],
       [format(b), "Output tokens"],
-      [
-        "$" + ts.reduce((sum, t) => sum + (t.cost || 0), 0).toFixed(2),
-        "Est. API cost",
-      ],
+      ["$" + (cost ? cost.toFixed(6) : "0"), "Est. API cost"],
     ]
       .map(([v, l]) => "<div><b>" + v + "</b><small>" + l + "</small></div>")
       .join("") +
     "</div>"
   );
 }
-function usage(ts) {
+function usage(ts, summary = true) {
   const sums = {};
   const listPrice = ts.reduce(
     (sum, t) => sum + (t.generation?.listUSD || 0),
@@ -380,7 +380,7 @@ function usage(ts) {
     row.output += s.output;
   });
   return (
-    stats(ts) +
+    (summary ? stats(ts) : "") +
     '<div class="table"><div><b>Stage</b><b>Input</b><b>Output</b></div>' +
     Object.entries(sums)
       .map(
@@ -388,9 +388,9 @@ function usage(ts) {
           "<div><span>" +
           e(k) +
           "</span><span>" +
-          v.input +
+          format(v.input) +
           "</span><span>" +
-          v.output +
+          format(v.output) +
           "</span></div>",
       )
       .join("") +
@@ -416,18 +416,57 @@ function bars(items, keys) {
         '</b></div><div><span style="width:' +
         (100 * n) / max +
         "%;background:var(--c" +
-        (i % 3) +
+        (keys === ratings ? i : 0) +
         ')"></span></div></div>'
       );
     })
     .join("");
 }
+let section = "";
+const sections = {
+  personal: "My chats",
+  benchmarks: "Benchmarks",
+  architecture: "Architecture",
+};
+function openSection(name) {
+  view = "analytics";
+  section = name;
+  showHistory(false);
+  scope = "all";
+  render();
+  $("#analysis").scrollTop = 0;
+}
 function dashboard() {
   let group = chats.filter((c) => c.turns.length),
     current = group.find((c) => c.id === scope),
     ts = (current ? [current] : group).flatMap((c) => c.turns);
+  if (!section) section = ts.length ? "personal" : "benchmarks";
+  history.replaceState(null, "", "#" + section);
+  $("#analysis").innerHTML = `<section class="panel insights">
+    <div class="insightTop"><div class="insightTitle"><h1>Analytics</h1>
+    <a class="downloadPdf" href="/compass-architecture.pdf" download>${icon("Download", 17)}<span>Download </span>PDF</a></div>
+    <div class="subNav" role="group" aria-label="Analytics section">${Object.entries(
+      sections,
+    )
+      .map(
+        ([id, label]) =>
+          `<button data-do="${id}" ${section === id ? 'aria-current="page"' : ""}>${label}</button>`,
+      )
+      .join("")}</div></div>
+    <div id="reportBody" class="reportBody"></div></section>`;
+  const body = $("#reportBody");
+  if (section !== "personal") {
+    body.innerHTML = '<p role="status">Loading report…</p>';
+    import("/report.js")
+      .then((m) => m.show(body, section))
+      .catch(() => {
+        body.innerHTML =
+          "<p>Couldn’t load the report. Try again or download the PDF above.</p>";
+      });
+    return;
+  }
   if (!ts.length) {
-    $("#analysis").innerHTML =
+    body.innerHTML =
       '<div class="empty">' +
       icon("ChartNoAxesCombined", 35) +
       "<h1>Chat analytics</h1><p>Ask a question to see usage and feedback here.</p>" +
@@ -443,8 +482,8 @@ function dashboard() {
   const categories = ts.map((t) => t.category),
     human = ts.map((t) => t.rating).filter(Boolean),
     auto = ts.filter((t) => !t.rating).map((t) => t.mood);
-  $("#analysis").innerHTML =
-    '<section class="panel"><div class="dashhead"><h1>Overview</h1><select id="scope" aria-label="Conversation filter"><option value="all">All chats</option>' +
+  body.innerHTML =
+    '<div class="dashhead"><h2>Chat activity</h2><select id="scope" aria-label="Conversation filter"><option value="all">All chats</option>' +
     group
       .map(
         (c) =>
@@ -472,8 +511,11 @@ function dashboard() {
     "</small>" +
     bars(auto, ratings) +
     "</article></div>" +
+    '<div class="benchPair activityPair">' +
     performancePanel(ts) +
     modelPanel(ts) +
+    "</div>" +
+    replyTimeline(ts) +
     "<article><h3>Conversations</h3>" +
     group
       .filter((c) => !current || current === c)
@@ -504,8 +546,9 @@ function dashboard() {
       .map((t) => "<p>" + e(t.q) + "</p>")
       .join("") || '<p class="dim">No knowledge gaps recorded.</p>') +
     "</article><article><h3>Usage by stage</h3>" +
-    usage(ts) +
-    "</article></section>";
+    usage(ts, false) +
+    "</article>";
+  bindTimeline(ts);
   if ($("#export")) $("#export").onclick = () => exportMetrics(ts);
   $("#scope").onchange = (ev) => {
     scope = ev.target.value;
@@ -593,6 +636,7 @@ document.addEventListener("click", async (ev) => {
   const { do: action, id, q, i, r } = b.dataset,
     c = chats.find((x) => x.id === id),
     t = active.turns[i];
+  if (Object.hasOwn(sections, action)) return openSection(action);
   if (action === "menu") return showHistory($("#side").hidden);
   if (action === "close" && !$("#modal").open) return showHistory(false);
   if (
@@ -653,6 +697,7 @@ document.addEventListener("click", async (ev) => {
   }
   if (action === "open") return openChat(c);
   if (["chats", "analytics", "saved"].includes(action)) {
+    if (action === "analytics") return openSection("");
     view = action;
     scope = "all";
     return render();
@@ -872,4 +917,10 @@ document.onkeydown = (ev) => {
 $("#modal").onclick = (ev) => {
   if (ev.target === $("#modal")) $("#modal").close();
 };
-render();
+function routeReport() {
+  const hash = location.hash.slice(1);
+  if (Object.hasOwn(sections, hash)) return openSection(hash);
+  render();
+}
+window.addEventListener("hashchange", routeReport);
+routeReport();

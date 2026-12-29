@@ -1,6 +1,6 @@
 # Alumnx Compass
 
-[Open the live app](https://alumnx-compass-eight.vercel.app) · [Architecture PDF](docs/compass-architecture.pdf) · [Evaluation](docs/evaluation.md) · [Walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4)
+[Open the live app](https://alumnx-compass-eight.vercel.app) · [Interactive benchmarks](https://alumnx-compass-eight.vercel.app/#benchmarks) · [Architecture PDF](docs/compass-architecture.pdf) · [Evaluation](docs/evaluation.md) · [Walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4)
 
 An independent entry for the Alumnx AI FDE Talent Hunt. A prospective learner can compare fees, check a placement claim, and find an opening that fits their documented experience. No login is required.
 
@@ -11,6 +11,7 @@ An independent entry for the Alumnx AI FDE Talent Hunt. A prospective learner ca
 3. Open **Compare matches**. Check the portal position, then try one skill in the scenario selector. Switch on **In range with at least two matching skills** to remove weak leads. The scenario stays on this device. **Edit profile** makes a new search. Use the course week to study a gap and **View job** to verify the source.
 4. Bookmark two roles. In **Saved**, change the application stage and check which missing skills recur across the listings. **Copy checklist** copies titles, links, stages and missing skills. Changes to stages stay in this browser and never submit an application.
 5. Start a second chat and ask “Find React jobs”. Open **Analytics**, filter by conversation, then inspect a response’s token meter. **Export** downloads aggregate JSON without message text or profile fields.
+6. Open **Analytics → Benchmarks** to isolate held-out profiles, inspect the 36 test requests and adjust the number of generated replies per chat. **Architecture** shows which requests reach a provider. **My chats** uses only this browser’s history.
 
 Choose **Class schedule** to download the January 2027 Accelerator calendar. It includes 30 weekday classes and six Saturday project sessions in the published time slots. Your calendar app converts the times to your local zone. Use **Ctrl/⌘ K** to search chat history. You can drop a résumé on the page or paste a file into the message box and confirm before sending.
 
@@ -59,13 +60,14 @@ python -m pip install pytest
 python -m pytest -q
 python -m evaluation.benchmark
 python -m evaluation.benchmark --holdout
+python -m evaluation.report
 ```
 
 The 152 automated tests cover factual queries, refusals, multi-part questions, contextual turns, both uploads, conflicting dates, sentiment, token accounting, search failure, input validation and ranking. The tests use fictional profiles. [Evaluation notes](docs/evaluation.md) explain the live checks.
 
 English is the intended language. Use text-based PDF files of at most 10 pages or DOCX, up to 3 MB. Scanned PDFs, old binary DOC files and OCR are outside this version. Date estimates need month and year and can miss unconventional headings. The allowlisted skill vocabulary can miss unusual tools. College eligibility remains unverified because the summary excludes college names.
 
-The [architecture source](docs/architecture.py) uses ReportLab and built-in fonts. From the repository root run `python -m pip install reportlab` and `python docs/architecture.py` to regenerate the PDF.
+The [three-page report](docs/architecture.py) renders the app’s charts from the saved snapshot. Install Chrome, Poppler (`pdftoppm`) and `python -m pip install playwright pypdf`. Run `python docs/architecture.py` from the repository root to regenerate the PDFs and cover image. Run `python evaluation/insights.py http://127.0.0.1:8000` to check the filters, calculator, PDF and private dashboard at four viewport sizes.
 
 ### Motion
 

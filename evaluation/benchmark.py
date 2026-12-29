@@ -40,9 +40,9 @@ async def refresh():
     FIXTURE.write_text(json.dumps(pools, ensure_ascii=False, indent=2) + "\n")
 
 
-def measure(minimum=3):
-    pools = json.loads(FIXTURE.read_text())
-    for name, text in PROFILES.items():
+def measure(minimum=3, *, profiles=None, fixture=None):
+    pools = json.loads((fixture or FIXTURE).read_text())
+    for name, text in (profiles or PROFILES).items():
         candidate = jobs.profile(text)
         rows = pools[name]
         ranked = jobs.rank(rows, candidate, minimum=minimum)

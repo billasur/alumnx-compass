@@ -7,8 +7,22 @@ These checks follow the [organizer’s judging criteria, section 6](https://docs
 | Working product | 30 | [Live app](https://alumnx-compass-eight.vercel.app). Start a conversation, rate an answer, reload, run the sample, edit the profile and open Analytics. |
 | Answer and match quality | 25 | Check the section labels, a partial refusal and the exact placement caveat. Compare the portal order and reranked results below. |
 | Technical decisions | 20 | [Routing](../app/agent.py), [source labels and boundaries](../app/grounding.py), [ranking](../app/jobs.py), [acceptance tests](../tests/test_acceptance.py) and [automated checks](../.github/workflows/check.yml). |
-| Architecture and explanation | 15 | [Single-page flow](compass-architecture.pdf) and [captioned walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4). The learner checks a claim, inspects current openings and chooses one skill to practise. |
+| Architecture and explanation | 15 | [Architecture, measurements and capacity](compass-architecture.pdf) and [captioned walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4). The learner checks a claim, inspects current openings and chooses one skill to practise. |
 | Cost and security | 10 | Inspect query and thread totals and export aggregate metrics. Test an unsupported upload, a private keyword query and a write request against a stub. The live MCP client exposes two searches. |
+
+## Interactive report
+
+[Benchmarks](https://alumnx-compass-eight.vercel.app/#benchmarks) uses a [public snapshot](../public/benchmarks.json). [My chats](https://alumnx-compass-eight.vercel.app/#personal) shows only activity stored in the current browser. The [architecture view](https://alumnx-compass-eight.vercel.app/#architecture) follows the three response paths and the provider fallback order.
+
+On 29 December 2026 UTC (30 December IST), one client sent 36 sequential requests to the deployed app. Eight fact checks and six follow-ups required an expected phrase and at least one source link. The follow-ups supplied the prior topic directly. Eight unsupported questions required an unanswered status. Four searches required live results with Alumnx job URLs. All 26 scripted checks passed. These checks cover selected examples and cannot establish overall answer accuracy.
+
+Five career questions were each asked twice. Six of those ten requests hit the shared cache, including all five repeats. They contribute to timing only. The sample intentionally overrepresents repeats. The round-trip timer includes the client network, while the app timer starts inside the handler. Neither measures sustained or concurrent throughput.
+
+## Free-tier estimate
+
+Six separately observed Gemma responses used 1,168 input and 282 output tokens. [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) assigns 9,091 and 27,273 neurons per million tokens respectively. That averages 3.05 neurons per generated reply, or about 3,277 new replies from 10,000 neurons per UTC day. Three such replies per chat would allow 1,092 complete chats. The list cost is about $0.0336 per 1,000 new replies, with $0 model fees inside the allowance.
+
+The calculator assumes the entire daily allocation, the observed token mix and no retries. Local retrieval, job ranking and cache hits consume no generation quota. Longer answers and other applications sharing the account can lower capacity. [Groq](https://console.groq.com/docs/rate-limits) is a backup with separate model and organization limits. The calculation adds no Groq capacity. [Vercel Hobby](https://vercel.com/docs/pricing) invocations and active CPU time and the job portal’s own limits can constrain traffic first.
 
 ## Workers AI selection
 
@@ -64,10 +78,13 @@ After the [local setup](../README.md#run-locally), these commands use saved meta
 python -m evaluation.benchmark --original
 python -m evaluation.benchmark
 python -m evaluation.benchmark --holdout
+python -m evaluation.report
 python -m pytest -q
 ```
 
 The [benchmark](../evaluation/benchmark.py) prints each selected listing’s original position. Passing `--refresh` makes four read-only searches using synthetic summaries and replaces the selected fixture. Portal contents change, so retain the checked-in files to reproduce this table.
+
+To refresh the snapshot, run `python -m evaluation.report --live https://alumnx-compass-eight.vercel.app`. This sends the scripted questions and read-only job searches, can use provider quota, and replaces the saved measurements. Inspect any failures or changed sample counts and regenerate the report using `python docs/architecture.py`.
 
 For the optional browser check, use a machine with Chrome and run the following against a live, configured server. It uploads only the included fictional sample, simulates a skill, edits a profile, refreshes, checks the feedback split, exports counts and checks layout at 1440, 1024, 768 and 390 pixels.
 

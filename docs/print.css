@@ -1,0 +1,128 @@
+@page {
+  size: 1000px 1414px;
+  margin: 0;
+}
+html,
+body.book {
+  overflow: visible;
+  height: auto;
+  width: 1000px;
+  background: var(--field);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet {
+  width: 1000px;
+  height: 1414px;
+  padding: 30px 36px 23px;
+  display: flex;
+  flex-direction: column;
+  break-after: page;
+  background: var(--field);
+}
+.sheet:last-child {
+  break-after: auto;
+}
+.sheet > * {
+  flex: none;
+}
+.reportCover {
+  padding: 23px 28px;
+  margin-bottom: 20px;
+}
+.reportCover div,
+.sheet footer,
+.mathLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reportCover div {
+  font-size: 16px;
+  font-weight: 580;
+  letter-spacing: -0.4px;
+}
+.reportCover h1 {
+  margin: 17px 0 4px;
+  font-size: 38px;
+  font-weight: 590;
+  letter-spacing: -1.6px;
+}
+.reportCover p {
+  color: #e0e8f4;
+}
+.sheet footer {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: auto;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sheetBody article {
+  padding: 21px;
+}
+.sheetBody .flowNode {
+  padding: 17px 14px;
+}
+.sheetBody .flowNode h3 {
+  font-size: 16px;
+}
+.sheetBody .privacyPair {
+  padding: 6px;
+}
+.sheetBody .chapter {
+  margin-top: 5px;
+}
+.sheetBody .chapter h2 {
+  font-weight: 630;
+}
+.sheetBody .profileRow {
+  min-height: 30px;
+}
+.sheetBody .note {
+  margin-top: 16px;
+}
+.sheetBody .timeRow {
+  min-height: 59px;
+}
+.sheetBody .math p {
+  margin: 14px 0 0;
+}
+.mathLine {
+  justify-content: space-between;
+  background: var(--bar);
+  color: var(--muted);
+  margin: 18px 0;
+  padding: 17px;
+  border-radius: 10px;
+}
+.mathLine span {
+  color: var(--warm);
+}
+.mathLine b {
+  color: var(--ice);
+}
+.footnote {
+  padding: 0 5px;
+}
+.sheet .references {
+  justify-content: space-between;
+}
+.sheet .pathway {
+  gap: 8px;
+}
+.sheet .pathway strong {
+  font-size: 13.5px;
+}
+.sheet .privacyPair h3 {
+  margin-bottom: 8px;
+}
+
+.sheet .mathLine {
+  margin: 12px 0;
+  padding: 14px;
+}
+.sheet .math p {
+  margin-top: 11px;
+}

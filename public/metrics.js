@@ -50,16 +50,16 @@ function generationDetails(g) {
 function modelPanel(ts) {
   const day = Math.floor(Date.now() / 86400000);
   const today = ts.filter((t) => Math.floor(t.at / 86400000) === day);
-  const calls = today.flatMap(attempts);
+  const calls = ts.flatMap(attempts);
   const cf = calls.filter((a) => a.provider === "Cloudflare");
   const neurons = cf.reduce(
     (sum, a) => sum + ((a.input || 0) * 9091 + (a.output || 0) * 27273) / 1e6,
     0,
   );
   const groq = calls.filter((a) => a.provider === "Groq");
-  const hits = today.filter((t) => t.generation?.status === "cached").length;
+  const hits = ts.filter((t) => t.generation?.status === "cached").length;
   return (
-    '<article><h3>Model usage today</h3><div class="service">' +
+    '<article><h3>Model usage</h3><div class="service">' +
     [
       [neurons.toFixed(1), "Est. Cloudflare neurons"],
       [
@@ -77,7 +77,9 @@ function modelPanel(ts) {
           "<div><b>" + n + "</b><small>" + label + "</small></div>",
       )
       .join("") +
-    "</div><small>Selected chats in this browser since 00:00 UTC. Account usage may be higher.</small></article>"
+    "</div><small>Selected chats · " +
+    today.flatMap(attempts).length +
+    " calls since 00:00 UTC in this browser. Account usage may be higher.</small></article>"
   );
 }
 function rollup(ts) {
@@ -104,7 +106,11 @@ function rollup(ts) {
     outcomes: countBy(ts.map((t) => t.status)),
     human: countBy(ts.filter((t) => t.rating).map((t) => t.rating)),
     inferred: countBy(ts.filter((t) => !t.rating).map((t) => t.mood)),
-    medianMs: quantile(0.5),
+    medianMs: ordered.length
+      ? (ordered[Math.floor((ordered.length - 1) / 2)] +
+          ordered[Math.floor(ordered.length / 2)]) /
+        2
+      : null,
     p95Ms: quantile(0.95),
     portal: countBy(ts.filter((t) => t.source).map((t) => t.source)),
     inputTokens: total(ts, "input"),
@@ -120,6 +126,7 @@ function rollup(ts) {
 }
 function performancePanel(ts) {
   if (!ts.length) return "";
+  const timed = ts.filter((t) => Number.isFinite(t.ms)).length;
   const r = rollup(ts),
     live = r.portal.live || 0,
     saved = r.portal.saved || 0,
@@ -129,21 +136,62 @@ function performancePanel(ts) {
     icon("Download", 17) +
     'Export</button></div><div class="service">' +
     [
-      [r.medianMs + " ms", "Median response"],
-      [r.p95Ms + " ms", "95th percentile"],
+      [r.medianMs == null ? "—" : r.medianMs + " ms", "Median response"],
+      [r.p95Ms == null ? "—" : r.p95Ms + " ms", "P95 response"],
       [live + saved ? live + " / " + (live + saved) : "—", "Live job searches"],
       [miss, "Knowledge gaps"],
     ]
       .map(([v, l]) => "<div><b>" + e(v) + "</b><small>" + l + "</small></div>")
       .join("") +
     "</div><small>Server time across " +
-    ts.length +
-    " responses · " +
+    timed +
+    (timed === 1 ? " timed reply · " : " timed replies · ") +
     saved +
     " saved searches used during outages · " +
     (r.outcomes.empty || 0) +
-    " empty searches</small></article>"
+    " empty searches" +
+    (timed < 20 ? " · Small sample for P95" : "") +
+    "</small></article>"
   );
+}
+function replyTimeline(ts) {
+  const recent = ts
+    .filter((t) => Number.isFinite(t.ms))
+    .sort((a, b) => a.at - b.at)
+    .slice(-24);
+  if (!recent.length) return "";
+  const peak = Math.max(1, ...recent.map((t) => t.ms));
+  const price = ts.reduce((v, t) => v + (t.generation?.listUSD || 0), 0);
+  return `<article class="timeline"><div class="cardHead"><h3>Response history</h3><small>Last ${recent.length} · server time</small></div>
+ <div class="traceBars">${recent.map((t, i) => `<button data-at="${i}" title="${e(time(t.at))} · ${format(t.ms)} ms" aria-label="Reply ${i + 1}, ${format(t.ms)} milliseconds"><i style="height:${Math.max(3, (t.ms / peak) * 100)}%"></i></button>`).join("")}</div>
+ <div class="readTime" aria-live="polite"></div><small>Estimated list cost before allowances · $${price.toFixed(6)} across selected chats</small></article>`;
+}
+function bindTimeline(ts) {
+  const node = $(".traceBars");
+  if (!node) return;
+  const recent = ts
+    .filter((t) => Number.isFinite(t.ms))
+    .sort((a, b) => a.at - b.at)
+    .slice(-24);
+  function preview(button) {
+    node
+      .querySelector("[aria-pressed=true]")
+      ?.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    const t = recent[Number(button.dataset.at)];
+    $(".readTime").textContent = [
+      day(t.at),
+      time(t.at),
+      t.category,
+      format(t.ms) + " ms",
+      format(tokens([t])) + " tokens",
+    ].join(" · ");
+  }
+  for (const b of node.children) {
+    b.onfocus = b.onclick = b.onmouseenter = () => preview(b);
+  }
+  preview(node.lastElementChild);
+  node.scrollLeft = node.scrollWidth;
 }
 function exportMetrics(ts) {
   const url = URL.createObjectURL(
