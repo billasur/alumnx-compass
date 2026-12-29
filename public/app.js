@@ -358,7 +358,10 @@ function stats(ts) {
       [ts.length, "Questions"],
       [format(a), "Input tokens"],
       [format(b), "Output tokens"],
-      ["$0.00", "Model cost"],
+      [
+        "$" + ts.reduce((sum, t) => sum + (t.cost || 0), 0).toFixed(2),
+        "Est. API cost",
+      ],
     ]
       .map(([v, l]) => "<div><b>" + v + "</b><small>" + l + "</small></div>")
       .join("") +
@@ -367,6 +370,10 @@ function stats(ts) {
 }
 function usage(ts) {
   const sums = {};
+  const listPrice = ts.reduce(
+    (sum, t) => sum + (t.generation?.listUSD || 0),
+    0,
+  );
   ts.flatMap((t) => t.stages).forEach((s) => {
     const row = (sums[s.name] ??= { input: 0, output: 0 });
     row.input += s.input;
@@ -387,7 +394,13 @@ function usage(ts) {
           "</span></div>",
       )
       .join("") +
-    '</div><p class="dim">MiniLM counts input tokens for each inference. Output counts measure the assembled reply. Local inference has no per-token fee. Hosting costs are excluded.</p>'
+    '</div><p class="dim">' +
+    (listPrice
+      ? "Cloudflare reported the Gemma tokens, including any discarded drafts. Estimated value before the free allowance is $" +
+        listPrice.toFixed(6) +
+        ". "
+      : "") +
+    "MiniLM counts input tokens locally. Other output counts estimate reply length. Hosting is excluded.</p>"
   );
 }
 function bars(items, keys) {
@@ -690,13 +703,28 @@ document.addEventListener("click", async (ev) => {
         " ms</p>" +
         (t.tool ? "<p>Alumnx MCP · " + e(t.tool) + "</p>" : "") +
         (t.inferenceMs != null
-          ? "<small>Model " +
+          ? "<small>MiniLM " +
             t.inferenceMs +
             " ms" +
             (t.portalMs != null
               ? " · Portal " + t.portalMs + " ms · " + t.total + " listings"
               : "") +
             "</small>"
+          : "") +
+        (t.generation
+          ? "<p>" +
+            e(t.generation.model) +
+            " · " +
+            e(
+              {
+                used: "Cloudflare",
+                cached: "Cached answer",
+                cooldown: "Rate limit · reviewed answer",
+                fallback: "Reviewed answer used",
+              }[t.generation.status] || "Reviewed answer",
+            ) +
+            (t.generation.ms ? " · " + Number(t.generation.ms) + " ms" : "") +
+            "</p>"
           : "") +
         "<p>AI evaluated · " +
         e(t.mood) +
@@ -762,7 +790,7 @@ document.addEventListener("click", async (ev) => {
   if (action === "privacy")
     return dialog(
       "Your data",
-      "<p>Your chats and feedback stay in this browser. Deleting a chat removes its history and any jobs you saved from it.</p><p>Messages are processed on the server. Only a short job query or structured résumé summary is sent to Alumnx Jobs. Compass does not retain the uploaded document.</p>",
+      "<p>Your chats and feedback stay in this browser. Deleting a chat removes its history and any jobs you saved from it.</p><p>Compass processes messages on the server. For some questions, Cloudflare receives a preset question and selected guide excerpts. It never receives your message or résumé. Alumnx Jobs receives a short search query or structured résumé summary. Compass does not retain the uploaded document.</p>",
     );
   if (action === "delete" && busy)
     return dialog(

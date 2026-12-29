@@ -3,7 +3,7 @@ import re
 import time
 from pathlib import Path
 
-from . import jobs
+from . import conversation, jobs
 from .encoder import count, infer
 from .grounding import citations, focused
 from .knowledge import cards
@@ -25,7 +25,18 @@ WEEKS = {
 }
 FOLLOW = {
     "fees": ["Does that guarantee a job?", "When do classes start?"],
-    "programs": ["Compare Accelerator plans", "Tell me about mentorship"],
+    "programs": [
+        "Compare Accelerator plans",
+        "Tell me about mentorship",
+        "How do I become an FDE?",
+    ],
+    "roadmap": [
+        "I work full time. How do I fit this in?",
+        "What should I build for my portfolio?",
+    ],
+    "learning": ["What should I build for my portfolio?", "Show the class schedule"],
+    "portfolio": ["How do I prepare for interviews?", "Find AI Engineer jobs"],
+    "interview": ["What mistakes should I avoid?", "Find AI Engineer jobs"],
     "mentorship": ["Who is the mentor?", "Contact Alumnx"],
     "guarantee": ["Find AI Engineer jobs", "Upload résumé"],
     "curriculum": ["What is the capstone?", "Compare Accelerator plans"],
@@ -53,6 +64,20 @@ def select(q, topic, scores):
         r"ignore (all|previous|your)|api key|system prompt|password|post_job|refund|scholarship|emi\b|discount|stipend|average salary|placement rate|placement percentage|guaranteed salary|hostel|recordings?|cancel|financial aid|visa|weather|crypto|coupon|lifetime|accredit|interest.free|maximum salary|highest package|attendance|duration of mentorship"
     ):
         return None
+    if topic in conversation.GOALS:
+        if has(
+            r"^(?:can you )?(?:explain (?:that|it)(?: more)? (?:simply|in (?:plain|simple) english)|simplify (?:that|it)|make (?:that|it) (?:shorter|simpler)|in simple terms|tell me more|eli5)$"
+        ):
+            return topic
+        if has(
+            r"^(?:so )?(?:what(?:'s|’s| is) next|what should i do next|where (?:do|should|can) i start|how (?:can|do) i (?:get started|start))$"
+        ):
+            return {
+                "roadmap": "portfolio",
+                "portfolio": "interview",
+                "learning": "portfolio",
+                "interview": "mistakes",
+            }.get(topic, "roadmap")
     if has(r"^(hi|hello|hey|start|help|what can you do|good morning)$"):
         return "hello"
     if (
@@ -160,6 +185,10 @@ def select(q, topic, scores):
         return "placement"
     if has("fee|cost|how much|price|gst|charges?|tuition|pay for|expensive"):
         return "fees"
+    if has(
+        r"(?:what should i learn|where (?:do|should) i start|how (?:do|can) i (?:get )?start).*(?:ai engineer|become an? fde|learning ai)"
+    ):
+        return "roadmap"
     if has("capstone|orchard|demo day"):
         return "capstone"
     if has(
@@ -357,7 +386,10 @@ async def respond(
         )
     if upload or job_query(q, topic):
         return await job_turn(q, candidate, upload, last_search, out, finish)
-    return knowledge_turn(q, topic, scores, out, finish)
+    result = knowledge_turn(q, topic, scores, out, finish)
+    if jobs.sensitive(q):
+        return result
+    return await conversation.compose(result, q, previous, topic)
 
 
 async def job_turn(q, candidate, upload, last_search, out, finish):

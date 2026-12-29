@@ -23,6 +23,10 @@ function rollup(ts) {
     portal: countBy(ts.filter((t) => t.source).map((t) => t.source)),
     inputTokens: total(ts, "input"),
     replyTokens: total(ts, "output"),
+    generation: countBy(
+      ts.filter((t) => t.generation).map((t) => t.generation.status),
+    ),
+    cloudflareListUSD: ts.reduce((v, t) => v + (t.generation?.listUSD || 0), 0),
     modelCostUSD: ts.reduce((v, t) => v + (t.cost || 0), 0),
   };
 }

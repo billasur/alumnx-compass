@@ -150,9 +150,9 @@ node(
     123,
     "Cited answer",
     [
-        "Return approved facts and the",
-        "section link, or offer the support",
-        "contact for an unknown answer.",
+        "Keep prices and policies fixed.",
+        "Send selected guide notes and",
+        "a preset goal for career advice.",
     ],
     tint=True,
 )
@@ -181,7 +181,21 @@ node(
         "Simulate one new skill locally and link it to a verified course week.",
     ],
 )
-arrow((190, 775), (190, 929), (355, 929), (355, 954))
+arrow((190, 775), (190, 806))
+node(
+    45,
+    806,
+    290,
+    106,
+    "Cloudflare  /  Gemma 4",
+    [
+        "Check draft. Use reviewed text",
+        "if rejected or unavailable.",
+    ],
+    tint=True,
+)
+arrow((190, 912), (190, 929), (355, 929), (355, 954))
+arrow((45, 714), (25, 714), (25, 1006), (180, 1006))
 arrow((655, 912), (655, 954))
 node(
     180,
@@ -190,7 +204,7 @@ node(
     104,
     "05   Reply, measure and remember",
     [
-        "Show next actions and three rating choices. Record token counts by stage.",
+        "Show citations and next steps. Log model tokens and estimated cost.",
         "Store the thread, extracted profile and ratings in this browser.",
     ],
     True,
@@ -209,7 +223,7 @@ node(
 txt(
     48,
     1213,
-    "Privacy boundary     •     Server-side MCP secret     /     No document storage     /     No posting tool",
+    "Server-side keys     /     No raw chat or résumé sent to Gemma     /     No document storage or posting tool",
     15,
     True,
     muted,

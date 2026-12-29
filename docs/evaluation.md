@@ -10,6 +10,20 @@ These checks follow the [organizer’s judging criteria, section 6](https://docs
 | Architecture and explanation | 15 | [Single-page flow](compass-architecture.pdf) and [captioned walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4). The learner checks a claim, inspects current openings and chooses one skill to practise. |
 | Cost and security | 10 | Inspect query and thread totals and export aggregate metrics. Test an unsupported upload, a private keyword query and a write request against a stub. The live MCP client exposes two searches. |
 
+## Workers AI selection
+
+On 30 December 2026 IST I sent two fictional requests to each of three Cloudflare models, once per model. One learner wanted to become an FDE while working. The other wanted a portfolio project. Each prompt supplied the relevant facts and requested a short reply with a follow-up question.
+
+| Model | Working learner | Portfolio | Observation |
+|---|---:|---:|---|
+| Gemma 4 26B A4B | 1.66 s | 1.82 s | Stayed close to the supplied notes in both replies. |
+| Qwen3.8-27B | 5.25 s | 3.74 s | Natural follow-up questions, with longer waits. |
+| GPT-OSS-20B | 2.56 s | 1.05 s | Introduced tools and project examples outside the supplied notes. |
+
+These client timings include network delay. Two examples can guide a demo choice but cannot establish a general model ranking. The deployed prompt uses clickable follow-ups and requests shorter replies. In a separate live check, six generated responses took 0.76 to 1.85 seconds at the generation stage. A repeat hit the warm cache. Price and refund questions stayed local.
+
+Open the token count on a reply to see the model, elapsed time and token breakdown. A cached reply has no new provider usage. [Mocked tests](../tests/test_conversation.py) exercise quota errors, missing credentials, timeouts and invalid drafts. Content checks catch unsupported numbers and obvious forbidden claims but cannot prove that every generated sentence follows from the notes.
+
 ## Ranking experiment
 
 On 30 December 2026 IST, each fictional profile received 18 results from a single Alumnx résumé search. Each row below counts matches among the first four listings before and after reranking the exact same pool. Duplicates across profiles count separately. Only the job title, experience string and requirements are kept in the replay files.
