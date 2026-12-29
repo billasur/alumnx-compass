@@ -215,7 +215,7 @@ function welcome() {
     "</article>"
   );
 }
-function jobCard(j) {
+function jobCard(j, isMatch) {
   return (
     '<div class="job"><h3>' +
     e(j.title) +
@@ -226,10 +226,11 @@ function jobCard(j) {
       ? '<p class="fit">' +
         icon("Check", 16) +
         " " +
+        (j.matched.length === 1 ? "One skill in common · " : "") +
         e(j.matched.join(", ")) +
         "</p>"
       : "") +
-    (j.gaps.length
+    (isMatch && j.gaps.length
       ? "<p><b>Not on résumé</b> · " + e(j.gaps.join(", ")) + "</p>"
       : "") +
     (j.check !== "Experience unverified" ? "<p>" + e(j.check) + "</p>" : "") +
@@ -259,7 +260,7 @@ function turn(t, i) {
     '<article class="reply"><p>' +
     e(t.answer) +
     "</p>" +
-    t.jobs.map(jobCard).join("") +
+    jobList(t, i) +
     '<div class="links">' +
     t.links.map((l) => link(l.url, l.title)).join("") +
     "</div>" +
@@ -366,6 +367,7 @@ function dialog(name, body) {
     "</div>" +
     body;
   if (!$("#modal").open) $("#modal").showModal();
+  $("#modal").scrollTop = 0;
 }
 function stats(ts) {
   let a = total(ts, "input"),
@@ -464,6 +466,7 @@ function dashboard() {
     " unrated turns</small>" +
     bars(auto, ratings) +
     "</article></div>" +
+    performancePanel(ts) +
     "<article><h3>Conversations</h3>" +
     group
       .filter((c) => !current || current === c)
@@ -490,18 +493,19 @@ function dashboard() {
     "</article>" +
     "<article><h3>Unanswered questions</h3>" +
     (ts
-      .filter((t) => t.status === "unanswered")
+      .filter((t) => ["unanswered", "partial"].includes(t.status))
       .map((t) => "<p>" + e(t.q) + "</p>")
       .join("") || '<p class="dim">No knowledge gaps recorded.</p>') +
     "</article><article><h3>Usage by stage</h3>" +
     usage(ts) +
     "</article></section>";
+  if ($("#export")) $("#export").onclick = () => exportMetrics(ts);
   $("#scope").onchange = (ev) => {
     scope = ev.target.value;
     dashboard();
   };
 }
-async function ask(q, file = null) {
+async function ask(q, file = null, edited = null) {
   if (busy || (!q && !file)) return;
   const c = active,
     ts = c.turns,
@@ -509,10 +513,19 @@ async function ask(q, file = null) {
     fd = new FormData();
   fd.set("q", q);
   fd.set("topic", last?.topic || "");
-  fd.set("last", ts.findLast((t) => t.search)?.search || "");
+  fd.set("last", ts.findLast((t) => t.search !== undefined)?.search || "");
   fd.set("previous", last?.q || "");
   if (file) fd.set("file", file);
-  else if (userProfile()) fd.set("profile", JSON.stringify(userProfile()));
+  else if (edited) {
+    fd.set("profile", JSON.stringify(edited));
+    fd.set("edit", "1");
+  } else if (
+    userProfile() &&
+    /job|match|hiring|role|opportunit|resume|résumé|opening|vacanc|internship/i.test(
+      q + " " + (last?.topic || ""),
+    )
+  )
+    fd.set("profile", JSON.stringify(userProfile()));
   const at = Date.now();
   busy = true;
   pending = {
@@ -575,6 +588,15 @@ document.addEventListener("click", async (ev) => {
   document.body.classList.remove("menu");
   $("#modal").close();
   if (action === "close") return;
+  if (action === "nextJobs") {
+    t.shown = (t.shown || 4) + 4;
+    const old = $("#thread").scrollTop;
+    render(false);
+    $("#thread").scrollTop = old;
+    return;
+  }
+  if (action === "compare") return compareMatches(t);
+  if (action === "profile") return editProfile(t);
   if (action === "theme") {
     const m =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -640,6 +662,15 @@ document.addEventListener("click", async (ev) => {
         t.ms +
         " ms</p>" +
         (t.tool ? "<p>Alumnx MCP · " + e(t.tool) + "</p>" : "") +
+        (t.inferenceMs != null
+          ? "<small>Model " +
+            t.inferenceMs +
+            " ms" +
+            (t.portalMs != null
+              ? " · Portal " + t.portalMs + " ms · " + t.total + " listings"
+              : "") +
+            "</small>"
+          : "") +
         "<p>AI evaluated · " +
         e(t.mood) +
         "</p>" +

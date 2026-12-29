@@ -1,9 +1,11 @@
 """Offline regression suite. All candidate data is fictional."""
 
-import asyncio, io, zipfile
+import asyncio
 from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
+
 from api.index import app
 from app import jobs
 from app.agent import respond

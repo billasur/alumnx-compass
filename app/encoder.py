@@ -1,7 +1,9 @@
 from pathlib import Path
+
 import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
+
 from .knowledge import cards
 
 root = Path(__file__).resolve().parents[1] / "weights"
@@ -68,8 +70,8 @@ else:
 def infer(question, previous):
     vec, n = encode([question])
     scores = vectors @ vec[0]
-    context = (previous[-180:] + "\n" + question) if previous else question
-    cv, cn = encode([context])
+    # On the first turn sentiment can reuse the question vector with zero extra tokens.
+    cv, cn = encode([previous[-180:] + "\n" + question]) if previous else (vec, 0)
     mood = 0.8 * scores[-10:] + 0.2 * (vectors[-10:] @ cv[0])
     pos, neg = max(mood[:5]), max(mood[5:])
     label = (

@@ -921,3 +921,143 @@ dialog .primary {
     margin-bottom: 10px;
   }
 }
+.matchTools,
+.compareTop,
+.profileFields,
+.service,
+#selectedSkills {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.matchTools {
+  margin: 10px 0 4px;
+}
+.matchTools button,
+#selectedSkills button {
+  color: var(--green);
+  background: var(--active);
+  font-size: 13px;
+  gap: 6px;
+}
+.moreJobs,
+#export,
+.compareTop strong {
+  color: var(--green);
+}
+.compareTop {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+.compareTop strong {
+  flex: none;
+}
+.compareRow {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.gauge {
+  height: 6px;
+  background: var(--tint);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.gauge span {
+  display: block;
+  height: 100%;
+  background: var(--c0);
+  border-radius: 10px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  margin: 8px 0 12px;
+}
+.field select,
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  background: var(--tint);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.insight {
+  background: var(--active);
+  padding: 12px;
+  color: var(--green);
+  font-size: 14px;
+  border-radius: 12px;
+}
+.compact,
+#export {
+  font-size: 14px;
+}
+.service {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 8px 0 18px;
+}
+.service b {
+  font-size: 19px;
+}
+.links a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reply,
+.mine,
+.job {
+  overflow-wrap: anywhere;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .service {
+    grid-template-columns: 1fr 1fr;
+  }
+  .matchTools button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .matchTools {
+    gap: 5px;
+  }
+  .field select,
+  .field input {
+    font-size: 16px;
+  }
+  .profileFields {
+    align-items: end;
+  }
+}
+.narrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.narrow input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+  flex: none;
+}
+.compareRow a {
+  min-height: 36px;
+}

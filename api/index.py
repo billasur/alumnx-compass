@@ -1,10 +1,16 @@
-import json, time, asyncio, os, re
+import asyncio
+import json
+import os
+import re
+import time
 from collections import defaultdict, deque
+
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
 from app.agent import respond
-from app.jobs import parse_file, TECH, DEGREES
+from app.jobs import DEGREES, TECH, parse_file
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 rates = defaultdict(deque)
@@ -20,7 +26,7 @@ async def guard(request, call_next):
         ):
             return JSONResponse({"detail": "Open the app to send a message."}, 403)
         size = request.headers.get("content-length", "")
-        if not size.isdigit() or int(size) > 3_100_000:
+        if len(size) > 9 or not size.isdigit() or int(size) > 3_100_000:
             return JSONResponse({"detail": "Use a file up to 3 MB."}, 413)
         now = time.monotonic()
         if len(rates) > 3000:
@@ -41,6 +47,11 @@ async def guard(request, call_next):
 @app.get("/api/health")
 def health():
     return {"ready": True, "portalConfigured": bool(os.getenv("ALUMNX_MCP_URL"))}
+
+
+@app.get("/api/profile-options")
+def profile_options():
+    return dict(skills=sorted(TECH), degrees=list(DEGREES))
 
 
 @app.post("/api/chat")
@@ -64,7 +75,8 @@ async def chat(request: Request):
             try:
                 p = json.loads(form.get("profile", "null"))
                 if p is not None:
-                    assert isinstance(p, dict)
+                    if not isinstance(p, dict) or not isinstance(p.get("skills"), list):
+                        raise ValueError
                     y = p.get("years")
                     p = dict(
                         skills=[s for s in TECH if s in p.get("skills", [])][:28],
@@ -84,6 +96,8 @@ async def chat(request: Request):
             bool(file),
             last,
         )
+        if not file and form.get("edit") == "1" and p and p["skills"]:
+            result["profile"] = p
         result["ms"] = round((time.monotonic() - start) * 1000)
         return result
 

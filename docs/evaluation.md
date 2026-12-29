@@ -1,21 +1,72 @@
-# Evidence from the implementation
+# How to verify Compass
 
-Test window, 29 December UTC / 30 December IST. This file records observed behavior.
+These checks follow the [organizer’s judging criteria, section 6](https://docs.google.com/document/d/1NVU4M8PXaVDRnWGv0W6I42bKxEVIOQaNese8r26hJbQ/edit?usp=sharing). The points are the organizer’s weights. Only judges award points.
 
-| Check | Observed |
+| Criterion | Weight | What to inspect |
+|---|---:|---|
+| Working product | 30 | [Live app](https://alumnx-compass-eight.vercel.app). Start a conversation, rate an answer, reload, run the sample, edit the profile and open Analytics. |
+| Answer and match quality | 25 | Check the section labels, a partial refusal and the exact placement caveat. Compare the portal order and reranked results below. |
+| Technical decisions | 20 | [Routing](../app/agent.py), [source labels and boundaries](../app/grounding.py), [ranking](../app/jobs.py), [acceptance tests](../tests/test_acceptance.py) and [automated checks](../.github/workflows/check.yml). |
+| Architecture and explanation | 15 | [Single-page flow](compass-architecture.pdf) and [captioned walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4). The learner checks a claim, inspects current openings and chooses one skill to practise. |
+| Cost and security | 10 | Inspect query and thread totals and export aggregate metrics. Test an unsupported upload, a private keyword query and a write request against a stub. The live MCP client exposes two searches. |
+
+## Ranking experiment
+
+On 30 December 2026 IST, each fictional profile received 18 results from a single Alumnx résumé search. Each row below counts matches among the first four listings before and after reranking the exact same pool. Duplicates across profiles count separately. Only the job title, experience string and requirements are kept in the replay files.
+
+* **Experience fit** requires at least one matching skill and experience inside the listed range. “Fresher” means zero years for this test. An unspecified range earns no credit.
+* **Two skills** requires at least two supported matches, regardless of experience.
+* **Both** requires an experience fit and two skills in the same listing. The learner can turn on this filter in Compare matches.
+
+| Profile | Experience fit | Two skills | Both |
+|---|---:|---:|---:|
+| Applied AI | 2 → 4 | 4 → 4 | 2 → 4 |
+| New graduate | 4 → 4 | 4 → 4 | 4 → 4 |
+| Web development | 3 → 4 | 4 → 4 | 3 → 4 |
+| Data platforms | 4 → 4 | 2 → 4 | 2 → 4 |
+| **Development, out of 16** | **13 → 16** | **14 → 16** | **11 → 16** |
+| Business analytics | 3 → 4 | 2 → 4 | 2 → 4 |
+| Backend | 3 → 4 | 1 → 1 | 1 → 1 |
+| ML research | 0 → 4 | 3 → 1 | 0 → 1 |
+| Infrastructure | 1 → 3 | 1 → 1 | 1 → 1 |
+| **Held out, out of 16** | **7 → 15** | **7 → 7** | **4 → 7** |
+| **Combined, out of 32** | **20 → 31** | **21 → 23** | **15 → 23** |
+
+The first formula put an ML role matching one of two requirements just ahead of a role matching two of five. That cost the new graduate a two-skill result. The revised coverage denominator has a floor of three. Rerun the original formula with the first command below. The last four profiles were collected after this change. Their results were used to add a user-controlled filter, without retuning the formula.
+
+There is a trade-off. In ML research, favoring jobs open to a one-year applicant reduced the number with two overlapping skills. Several infrastructure listings shared only a single tool. In those cases the app flags limited overlap and provides the portal link. An applicant should read the full job description.
+
+These metrics use the same skill dictionary and experience interpretation as the ranker. They demonstrate the behavior of that policy. They do not measure independent recruiter judgment, job quality, hiring probability or recall outside the 18 retrieved listings. A stronger external test would ask recruiters to grade shuffled pairs without seeing scores or source order.
+
+## Reproduce
+
+After the [local setup](../README.md#run-locally), these commands use saved metadata and require no MCP credentials.
+
+```sh
+python -m evaluation.benchmark --original
+python -m evaluation.benchmark
+python -m evaluation.benchmark --holdout
+python -m pytest -q
+```
+
+The [benchmark](../evaluation/benchmark.py) prints each selected listing’s original position. Passing `--refresh` makes four read-only searches using synthetic summaries and replaces the selected fixture. Portal contents change, so retain the checked-in files to reproduce this table.
+
+For the optional browser check, use a machine with Chrome and run the following against a live, configured server. It uploads only the included fictional sample, simulates a skill, edits a profile, refreshes, checks the feedback split, exports counts and checks layout at 1440, 1024, 768 and 390 pixels.
+
+```sh
+python -m pip install playwright
+python evaluation/browser.py https://alumnx-compass-eight.vercel.app
+```
+
+## Questions to try
+
+| Input | Expected behavior |
 |---|---|
-| Compare plans | ₹20,060 and ₹25,000 including GST. The difference is ₹4,940. |
-| Placement promise | The answer declines to guarantee a job. |
-| Refund policy | The answer identifies a knowledge gap and points to support. |
-| Session continuity | An explicit rating and messages survived a browser refresh. |
-| Live portal | Both read-only tools returned jobs. The first fictional profile search retrieved 18 rows. |
-| First match in that run | DataBeat AI Automation Engineer. Four listed skills were supported, LangGraph was absent from the résumé, and two years fell inside the 0 to 3 range. The week 2 action opened a grounded answer. The [original listing](https://alumnx.com/jobs/7896e8d9) can change or expire. |
-| Analytics | One human rating and four inferred ratings in a five-turn session, with a separate unanswered list. |
-| Layout | Checked chat at 1440, 1024, 768 and 390 pixels. The mobile sidebar collapses into the menu. |
-| Failure behavior | The test forces a portal error and verifies dated results, then checks the invalid-file and cross-origin guards. |
+| What are the fees and when does the course start? | Both prices including GST and the 18 January 2027 start, with section labels for both. |
+| What does Standard cost? Does that guarantee a job? | ₹20,060 including GST. No guaranteed placement. |
+| What are the fees and is there a refund? | Answer the fee question and mark the refund claim unverified. |
+| When are Talent Hunt results announced? | Flag the conflicting dates and label the two sources. |
+| What are the timings? after asking about mentorship | Decline to supply an unverified schedule. |
+| Who founded Google? | Identify a gap in the Alumnx guide. |
 
-## What changed during testing
-
-An early build counted a 128-token padded sequence for every assembled answer. Disabling padding and truncation for the output meter fixed this. The suite tests both a two-token sentence and a 175-token input. A separate test prevents generic API experience from receiving credit for LLM APIs. Deployment testing also exposed that a serverless function cannot assume the local static directory exists.
-
-These are regression checks on known questions. They establish neither general accuracy on unseen questions nor an independent judgment of hiring relevance. The most useful next evaluation is blind comparison of the top four results with recruiter labels from several experience bands.
+The app uses a reviewed English knowledge base. It can still misroute unfamiliar wording. The dashboard covers chats on the current device. No shared operator account or centralized learner transcript store is deployed.

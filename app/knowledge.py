@@ -56,7 +56,7 @@ add(
     "placement",
     "3.1",
     "placement support plan included price career assistance",
-    "Placement Support costs ₹25,000 including GST. It adds placement training, mock interviews and Vijender’s placement support for deserving candidates. Neither plan guarantees a job.",
+    "Placement Support costs ₹25,000 including GST (₹21,186 before tax). It adds placement training, mock interviews and Vijender’s placement support for deserving candidates. Neither plan guarantees a job.",
 )
 add(
     "guarantee",
@@ -86,7 +86,7 @@ add(
     "mentorship",
     "3.2",
     "personalised mentorship senior managers leaders CXO eligibility cost how much fees duration one on one",
-    "Personalised AI Mentorship costs ₹1,25,000 including GST. Five leaders per cohort join by application. It includes one-on-one sessions with Vijender, an AI roadmap, introductions and six months of priority support. No technical background is required.",
+    "Personalised AI Mentorship costs ₹1,25,000 including GST (₹1,05,932 before tax). Five leaders per cohort join by application. It includes one-on-one sessions with Vijender, an AI roadmap, introductions and six months of priority support. No technical background is required.",
 )
 add(
     "curriculum",
@@ -115,7 +115,17 @@ for i, line in enumerate(
         "week" + str(i),
         "3.1",
         "What is taught in week " + str(i) + "? " + line,
-        f"Accelerator week {i} · " + line,
+        f"Accelerator week {i} · "
+        + [
+            "18–22 January",
+            "25–29 January",
+            "1–5 February",
+            "8–12 February",
+            "15–19 February",
+            "22–26 February",
+        ][i - 1]
+        + " 2027. "
+        + line,
     )
 add(
     "fde",
@@ -221,7 +231,7 @@ for name, role in [
         name.split()[0].lower(),
         "5.6",
         name + " " + role,
-        f"The alumni section lists {name} as a {role}. This is an individual result.",
+        f"The alumni section lists {name} as {role}. This is an individual result.",
     )
 add(
     "hunt",
@@ -264,4 +274,59 @@ add(
     "3.1",
     "What does RAG stand for?",
     "RAG means Retrieval-Augmented Generation. The Accelerator covers embeddings, chunking, vector databases and a RAG chatbot in week 4.",
+)
+
+add(
+    "mcp",
+    "3.1",
+    "What is Model Context Protocol? what does MCP mean",
+    "MCP stands for Model Context Protocol. In week 6 you build local and remote MCP servers, connect them to agents and learn how to secure them.",
+)
+add(
+    "resources",
+    "1",
+    "Where is the Alumnx blog or job board?",
+    "Read Alumnx guides on AI careers, agents and RAG at alumnx.com/blog. Search AI, data science and software openings at alumnx.com/jobs.",
+)
+add(
+    "differences",
+    "3.3",
+    "What makes Alumnx different from other courses?",
+    "You build and deploy a project every week, then work on one larger Saturday project. Both plans include daily interview preparation. Placement Support adds mock interviews and individual guidance for deserving candidates.",
+)
+add(
+    "mentor_support",
+    "3.2",
+    "How long is priority support? how is mentorship delivered?",
+    "Priority support runs for six months over WhatsApp and email. The guide does not specify the length or frequency of the one-on-one sessions.",
+)
+add(
+    "early",
+    "4.8",
+    "Advice for an early career engineer with 1 to 3 years experience",
+    "With 1 to 3 years of experience, move from tutorials to deployed projects. Add AI to a workflow you know at work and target AI engineer or associate FDE roles.",
+)
+add(
+    "senior",
+    "4.8",
+    "Career advice for mid and senior engineers with 4 or more years experience",
+    "For engineers with 4 or more years of experience, the guide suggests adding LLM, agent, RAG and MCP skills to your engineering background. Consider FDE, solutions or AI lead roles.",
+)
+add(
+    "register",
+    "6",
+    "How can I register for the Talent Hunt?",
+    "Register with your name, phone, email, LinkedIn and relevant projects, then join the official WhatsApp group for the problem statement. The guide does not give a registration URL.",
+)
+add(
+    "stack",
+    "3.1",
+    "Which tools and models APIs do I learn? Claude Gemini OpenAI",
+    "You build with Gemini, Claude and OpenAI APIs. The agent frameworks include LangChain, LangGraph, CrewAI, Google ADK and Agno. The guide also lists LangSmith for observability and Ragas for evaluation.",
+)
+add(
+    "event",
+    "1",
+    "Which public events did you run in Hyderabad?",
+    "Alumnx runs online and Hyderabad workshops on RAG, agents, MCP, Claude automation and spec-driven development. A four-hour workshop for entrepreneurs and business leaders took place in Hyderabad on 28 November 2026.",
 )

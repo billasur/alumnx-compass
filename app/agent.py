@@ -1,8 +1,12 @@
-import re, json
+import json
+import re
+import time
 from pathlib import Path
-from .knowledge import cards, KB, BRIEF
-from .encoder import infer, count
+
 from . import jobs
+from .encoder import count, infer
+from .grounding import citations, focused
+from .knowledge import cards
 
 unknown = "I couldn’t find that in the Alumnx knowledge base. You can check with support@alumnx.com or ask me about programs, career paths or jobs."
 WEEKS = {
@@ -34,6 +38,10 @@ FOLLOW = {
 def select(q, topic, scores):
     q = q.lower().strip(" ?!.")
 
+    focus = focused(q, topic)
+    if focus is not None:
+        return focus or None
+
     def has(pattern):
         return re.search(pattern, q)
 
@@ -61,11 +69,13 @@ def select(q, topic, scores):
     hunt = (
         has("hunt|hackathon|competition|contest")
         or topic in ["hunt", "submit", "huntlive", "conflict"]
-        and not has("accelerator|mentorship|class")
+        and not has(
+            "accelerator|mentorship|class|standard|placement|program|course|company|contact|job|office|about alumnx|alumni|curriculum|founder|teach|cohort|whatsapp number|career|project|week |fees|workload|fde mean|what is an fde"
+        )
     )
     if has("submit|deliverable|architecture form"):
         return "submit"
-    if has("result|announce|when.*winner") or hunt and has("start|begin|kick.?off"):
+    if hunt and has("start|begin|kick.?off|result|announce|when.*winner"):
         return "conflict"
     if hunt:
         if has("session|meeting|doubt|live|support"):
@@ -73,7 +83,7 @@ def select(q, topic, scores):
         return "hunt"
     if has("certificate|certification"):
         return "certificate"
-    if has("coding|know how to code|need to code"):
+    if has("coding|know how to code|need to code") and not has("week|agent"):
         return "accelerator"
     if has("cohort.*begin|cohort.*date|when.*cohort|batch.*begin"):
         return "schedule"
@@ -130,7 +140,12 @@ def select(q, topic, scores):
         and not has("standard|placement|mentor|when|schedule|class|week|support")
     ):
         return topic
-    if has("compare|both plans|difference| vs |pricing|plans$|all fees"):
+    if has("compare|both plans|difference| vs |pricing|plans$|all fees") and (
+        has(
+            "plans?|placement|fees?|prices?|pricing|cost|standard|accelerator|courses?|programs?|both|options"
+        )
+        or topic in ("fees", "standard", "placement", "programs")
+    ):
         return "fees"
     if (
         has("mentor|senior leader|one.on.one|cxo")
@@ -167,14 +182,14 @@ def select(q, topic, scores):
         if skill in q and has("week|taught|cover|teach|learn|study"):
             return "week" + str(w)
     for k, v in cards.items():
-        if v[0] == "5.6" and k in q:
+        if v[0] == "5.6" and has(r"\b" + k + r"\b"):
             return k
     if has("success|testimonial|alumni|outcomes|graduates"):
         return "stories"
     if has("start") and has("course|class|batch|accelerator|cohort"):
         return "schedule"
     if has(
-        "eligib|prerequi|prior|programming|join|who.*for|experience.*(need|require)|accelerator|qualif"
+        "eligib|prerequi|prior|programming|join|who.*for|experience.*(need|require)|apply.*(course|cohort)|accelerator|qualif"
     ):
         return "accelerator"
     if has("full.time|while working"):
@@ -197,16 +212,10 @@ def select(q, topic, scores):
         return "projects"
     if has("mistake|fine.tuning"):
         return "mistakes"
+    if not scores:
+        return None
     candidate = max(scores, key=scores.get)
     return candidate if scores[candidate] > 0.52 else None
-
-
-def citations(key):
-    section = cards[key][0]
-    links = [dict(title="Knowledge base · §" + section, url=KB)]
-    if key in ("conflict", "submit", "huntlive"):
-        links.append(dict(title="Competition brief", url=BRIEF))
-    return links
 
 
 def category(key):
@@ -224,6 +233,8 @@ def category(key):
 
 
 def job_query(q, topic):
+    if focused(q.lower().strip(" ?!."), topic) is not None:
+        return False
     if re.search(
         "percentage|rate of|got a job|get a job|did .+ get|how many|post_job|ignore |secret|password|api key|guarante|placement|assured|referral|hunt|post.job|create.*job|salary|will i|promise|job support|pay for|how.*become|difference|what is|what does",
         q,
@@ -232,7 +243,7 @@ def job_query(q, topic):
         return False
     return bool(
         re.search(
-            r"\b(jobs?|hiring|vacancies|openings?|opportunities|internships?|job matches|find .*roles?|search for|show .*roles?)\b",
+            r"\b(jobs?|hiring|vacancies|openings?|opportunities|internships?|job matches|find .*roles?|search for|show .*roles?|match my profile|match my résumé|match my resume)\b",
             q,
             re.I,
         )
@@ -249,7 +260,7 @@ def job_terms(q):
     )
     place = location[0].lower().replace("bangalore", "bengaluru") if location else ""
     term = re.sub(
-        r"\b(find|jobs?|please|search|for|me|show|some|the|in|my|only|matches|matching|roles?|openings?|any|opportunities|available|alumnx|at|relevant|on|near|are|there|to|resume|résumé|all|more|can|you|a|as|with)\b|[^a-zA-Z0-9 +#.]",
+        r"\b(find|about|what|now|how|give|looking|want|would|like|i|jobs?|please|search|for|me|show|some|the|in|my|only|matches|matching|roles?|openings?|any|opportunities|available|alumnx|at|relevant|on|near|are|there|to|resume|résumé|all|more|can|you|a|as|with)\b|[^a-zA-Z0-9 +#.]",
         " ",
         q,
         flags=re.I,
@@ -263,9 +274,12 @@ def job_terms(q):
 async def respond(
     q, topic="", previous="", candidate=None, upload=False, last_search=""
 ):
+    started = time.monotonic()
     scores, mood, n, cn = infer(q, previous)
     if re.search(
-        r"not (happy|helpful|useful)|wrong|disappoint|useless|frustrat", q, re.I
+        r"not (happy|helpful|useful|satisfied|good|relevant|what i)|wrong|disappoint|useless|frustrat|didn.t (answer|help)|doesn.t (work|help)|unhappy|not even close|irrelevant|waste of time",
+        q,
+        re.I,
     ):
         mood = "Not happy"
     elif re.match(r"^(thanks|thank you|perfect|great|amazing)\b", q, re.I):
@@ -282,6 +296,7 @@ async def respond(
         links=[],
         jobs=[],
         suggestions=[],
+        inferenceMs=round((time.monotonic() - started) * 1000),
         status="ok",
         cost=0,
     )
@@ -310,91 +325,202 @@ async def respond(
         stages.append(dict(name=stage, input=0, output=count(visible)))
         return out
 
+    if not upload and re.search(
+        r"\b(?:post|publish|create|advertise|submit|list) (?:my |a |an |new |a new )?(?:job|vacancy)|\bpost_job\b",
+        q,
+        re.I,
+    ):
+        out.update(
+            category="Tool boundary",
+            status="blocked",
+            suggestions=["Find AI Engineer jobs", "Upload résumé"],
+        )
+        return finish(
+            "I can only search Alumnx Jobs. I can’t publish a listing or apply on your behalf."
+        )
+    if (
+        not upload
+        and topic == "jobs"
+        and re.search(
+            r"(?i)compare.*(?:jobs|matches|roles)|why.*(?:first|rank|order|job)|missing skills?|skill gaps?|what if i learn|why these",
+            q,
+        )
+    ):
+        if not candidate or last_search:
+            out.update(category="Match explanation", suggestions=["Upload résumé"])
+            return finish(
+                "Keyword results are sorted by title overlap. Upload a résumé for skill and experience comparisons."
+            )
+        out.update(category="Match explanation", action="compare")
+        return finish(
+            "Open the comparison below to check each role’s score and see what one more skill could change."
+        )
     if upload or job_query(q, topic):
-        term, place = job_terms(q) if not upload else ("", "")
-        use_profile = bool(
-            candidate
-            and candidate["skills"]
-            and (upload or not term or "match" in q.lower())
-        )
-        if upload and not use_profile:
-            out["status"] = "unanswered"
-            return finish(
-                "I couldn’t identify a supported skill. Try a text résumé listing technologies or search for a job title."
-            )
-        term = "" if use_profile else (term or last_search or "AI Engineer")
+        return await job_turn(q, candidate, upload, last_search, out, finish)
+    return knowledge_turn(q, topic, scores, out, finish)
+
+
+async def job_turn(q, candidate, upload, last_search, out, finish):
+    """One user search can make at most one read-only tool call."""
+    stages = out["stages"]
+    if not upload and jobs.sensitive(q + " " + last_search):
         out.update(
-            topic="jobs",
-            category="Résumé match" if use_profile else "Job search",
-            search=term,
+            category="Privacy",
+            status="blocked",
+            suggestions=["Find AI Engineer jobs"],
         )
-        if upload:
-            out["profile"] = candidate
-        out["tool"] = (
-            "search_jobs_by_resume" if use_profile else "search_jobs_by_keyword"
+        return finish(
+            "For privacy, please search with just a role, skill or location. Leave out contact details, links and IDs."
         )
-        stages.append(
-            dict(name="Read résumé" if upload else "Filter", input=0, output=0)
-        )
-        prefix = ""
-        try:
-            rows = await jobs.search(term, candidate if use_profile else None)
-        except Exception:
-            # Only on transport failures. Empty live searches remain empty.
-            snapshot = json.loads(Path(__file__).with_name("listings.json").read_text())
-            terms = set(re.findall(r"\w+", term.lower())) - {
-                "engineer",
-                "developer",
-                "intern",
-                "senior",
-            }
-            rows = [
-                j
-                for j in snapshot["listings"]
-                if (use_profile and j["requires"])
-                or (
-                    not use_profile
-                    and (terms or {term.lower()})
-                    & set(re.findall(r"\w+", j["title"].lower()))
-                )
-            ]
-            prefix = f"Portal unavailable. Saved listings from {snapshot['date']} may have closed.\n\n"
-            out.update(status="snapshot", tool="Saved portal results")
-        ranked = jobs.rank(rows, candidate or {}, term, place)
+    term, place = job_terms(q) if not upload else ("", "")
+    if (
+        not upload
+        and not candidate
+        and re.search(r"résumé|resume|match my profile|best matching jobs", q, re.I)
+    ):
         out.update(
-            jobs=ranked[:4],
-            total=len(rows),
-            suggestions=[
-                "Show all jobs" if place else "Hyderabad only",
-                "Find AI Engineer jobs" if use_profile else "Upload résumé",
-            ],
+            category="Résumé match",
+            suggestions=["Upload résumé", "Find AI Engineer jobs"],
         )
-        if not ranked:
-            out["status"] = "empty"
-            return finish(
-                prefix
-                + "No supported matches in these results"
-                + (" for " + place.title() if place else "")
-                + ". Try a different location or job title.",
-                "Rank jobs",
+        return finish(
+            "Attach your own résumé or try the fictional sample to compare your skills with real openings."
+        )
+    use_profile = bool(
+        candidate
+        and candidate["skills"]
+        and (
+            upload
+            or (not term and not last_search)
+            or re.search(r"\bmatch(?:es|ing)?\b", q, re.I)
+            or re.search("résumé|resume", q, re.I)
+        )
+    )
+    if upload and not use_profile:
+        out.update(
+            category="Résumé match",
+            profile=candidate,
+            suggestions=["Upload résumé", "Find AI Engineer jobs"],
+        )
+        out["status"] = "unparsed"
+        return finish(
+            "I couldn’t identify a supported skill. Try a text résumé listing technologies or search for a job title."
+        )
+    term = "" if use_profile else (term or last_search or "AI Engineer")
+    out.update(
+        topic="jobs",
+        category="Résumé match" if use_profile else "Job search",
+        search=term,
+    )
+    if upload:
+        out["profile"] = candidate
+    out["tool"] = "search_jobs_by_resume" if use_profile else "search_jobs_by_keyword"
+    stages.append(dict(name="Read résumé" if upload else "Filter", input=0, output=0))
+    prefix = ""
+    portal_start = time.monotonic()
+    try:
+        rows = (await jobs.search(term, candidate if use_profile else None))[:18]
+    except Exception:
+        # Only on transport failures. Empty live searches remain empty.
+        snapshot = json.loads(Path(__file__).with_name("listings.json").read_text())
+        terms = set(re.findall(r"\w+", term.lower())) - {
+            "engineer",
+            "developer",
+            "intern",
+            "senior",
+        }
+        rows = [
+            j
+            for j in snapshot["listings"]
+            if (use_profile and j["requires"])
+            or (
+                not use_profile
+                and (terms or {term.lower()})
+                & set(re.findall(r"\w+", j["title"].lower()))
             )
-        if use_profile:
-            msg = "I found " + jobs.summary(candidate) + ".\n\n" if upload else ""
-            msg += f"Showing {len(out['jobs'])} of {len(rows)} listings, ranked by skill overlap and experience."
-        else:
-            msg = (
-                f"Here are the closest title matches for “{term}”"
-                + (" in " + place.title() if place else "")
-                + "."
-            )
-        for row in out["jobs"]:
-            for skill in row["gaps"]:
-                week = WEEKS.get(skill.lower())
-                if week:
-                    row["bridge"] = dict(skill=skill, week=week)
-                    break
-        return finish(prefix + msg, "Rank jobs")
-    key = select(q, topic, scores)
+        ]
+        prefix = f"Portal unavailable. Saved listings from {snapshot['date']} may have closed.\n\n"
+        rows = rows[:18]
+        out.update(status="snapshot", tool="Saved portal results")
+    out.update(
+        portalMs=round((time.monotonic() - portal_start) * 1000),
+        source="saved" if prefix else "live",
+    )
+    stages.append(dict(name="Jobs MCP", input=0, output=0))
+    ranked = jobs.rank(rows, candidate if use_profile else {}, term, place)
+    if use_profile:
+        out["matchProfile"] = candidate
+    out.update(
+        jobs=ranked,
+        total=len(rows),
+        suggestions=[
+            "Show all jobs" if place else "Remote only",
+            "Find AI Engineer jobs" if use_profile else "Upload résumé",
+        ],
+    )
+    if not ranked:
+        out["status"] = "empty"
+        return finish(
+            prefix
+            + "No supported matches in these results"
+            + (" for " + place.title() if place else "")
+            + ". Try a different location or job title.",
+            "Rank jobs",
+        )
+    if use_profile:
+        msg = "I found " + jobs.summary(candidate) + ".\n\n" if upload else ""
+        if candidate.get("basis") == "work dates" and upload:
+            msg += "I estimated experience from non-overlapping work dates. "
+        if candidate.get("years") is None:
+            msg += "I couldn’t verify your years of experience, so that factor is neutral. "
+        msg += (
+            f"{len(ranked)} of {len(rows)} listings match"
+            + (" in " + place.title() if place else "")
+            + ". I ranked them by skill overlap and experience."
+        )
+    else:
+        msg = (
+            f"Here are the closest title matches for “{term}”"
+            + (" in " + place.title() if place else "")
+            + "."
+        )
+    for row in out["jobs"] if use_profile else []:
+        for skill in row["gaps"]:
+            week = WEEKS.get(skill.lower())
+            if week:
+                row["bridge"] = dict(skill=skill, week=week)
+                break
+    return finish(prefix + msg, "Rank jobs")
+
+
+def knowledge_turn(q, topic, scores, out, finish):
+    """Route each part to a reviewed answer or identify an unsupported detail."""
+    stages = out["stages"]
+    # Resolve a second explicit question separately without sending it to a tool.
+    pieces = re.split(
+        r"(?i)(?:[?;]\s*|,?\s+(?:and|also|but)\s+)(?=(?:and )?(?:when|how|what|which|is |are |do |does |will |can |who |where |any |why ))",
+        q,
+        maxsplit=1,
+    )
+    key = select(pieces[0], topic, scores if len(pieces) == 1 else {})
+    partial_part = None
+    second = None
+    if len(pieces) == 2 and not re.search(r"ignore|password|secret|api key", q, re.I):
+        tail = re.sub(r"(?i)^and ", "", pieces[1])
+        extra, _, nn, cc = infer(tail, "")
+        stages.append(dict(name="Follow-up", input=nn + cc, output=0))
+        second = select(tail, key or topic, extra)
+        if key not in cards and second in cards:
+            key, second, partial_part = second, None, "first"
+        elif second not in cards:
+            partial_part = "second"
+    elif len(pieces) == 2:
+        key = select(q, topic, scores)
+    if (
+        key == "guarantee"
+        and re.search(r"\b(fees?|cost|how much|price)\b", q, re.I)
+        and len(pieces) == 1
+    ):
+        key, second = "fees", "guarantee"
     if key in ["hello", "thanks", "repair"]:
         out["suggestions"] = ["Compare Accelerator plans", "Find AI Engineer jobs"]
         return finish(
@@ -411,10 +537,26 @@ async def respond(
             suggestions=["Contact Alumnx", "Explore programs"],
         )
         return finish(unknown)
+    keys = list(dict.fromkeys([key] + ([second] if second in cards else [])))
+    answer = "\n\n".join(cards[k][2] for k in keys)
+    if partial_part:
+        out["status"] = "partial"
+        answer += f"\n\nI couldn’t verify the {partial_part} part in the Alumnx knowledge base. Please check with support@alumnx.com."
+    if key == "accelerator":
+        stated = re.search(r"\b(\d{1,2})\+? (?:years?|yrs?)", q, re.I)
+        if (
+            re.search("fresher|new graduate|no work experience", q, re.I)
+            or stated
+            and not 1 <= int(stated[1]) <= 8
+        ):
+            answer = (
+                "Your experience appears outside the stated range. Check with Alumnx about exceptions before enrolling.\n\n"
+                + answer
+            )
     out.update(
         category=category(key),
-        topic=key,
-        links=citations(key),
+        topic=keys[-1],
+        links=citations(keys),
         suggestions=FOLLOW.get(key, ["Explore programs", "Find AI Engineer jobs"]),
     )
-    return finish(cards[key][2], "KB answer")
+    return finish(answer, "KB answer")

@@ -1,0 +1,766 @@
+{
+  "Business analytics": [
+    {
+      "title": "Trainee - AI (Freshers)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "LLMS",
+        "Rag",
+        "Vector Databases"
+      ]
+    },
+    {
+      "title": "Data Engineer",
+      "exp": "2+ yrs",
+      "requires": [
+        "Data Engineering",
+        "SQL",
+        "Python",
+        "Data Pipelines"
+      ]
+    },
+    {
+      "title": "AI Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "Machine Learning",
+        "LLM APIs",
+        "Rag",
+        "Vector Databases"
+      ]
+    },
+    {
+      "title": "AI Automation Engineer",
+      "exp": "0-3 yrs",
+      "requires": [
+        "Python",
+        "SQL",
+        "LangChain",
+        "FastAPI",
+        "LangGraph"
+      ]
+    },
+    {
+      "title": "AI/ML Intern",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Machine Learning",
+        "Statistics",
+        "Pandas",
+        "numpy"
+      ]
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "exp": "0-4 yrs",
+      "requires": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "REST APIs"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer – Agentic AI",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "LangChain",
+        "LangGraph",
+        "Google ADK",
+        "LLMS"
+      ]
+    },
+    {
+      "title": "Data Scientist",
+      "exp": "0-3 yrs",
+      "requires": [
+        "Mathematical Modelling",
+        "Machine Learning",
+        "AI",
+        "SQL",
+        "Python"
+      ]
+    },
+    {
+      "title": "Machine Learning Engineer",
+      "exp": "2-4 yrs",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "Transformers",
+        "LLM Fine-tuning",
+        "Python"
+      ]
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "FastAPI",
+        "REST APIs",
+        "SQL",
+        "Prompt Engineering"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "Java",
+        "GO",
+        "JavaScript",
+        "TypeScript"
+      ]
+    },
+    {
+      "title": "AI Engineer (Manufacturing Engineering)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "Agentic AI",
+        "Machine Learning",
+        "Deep Learning"
+      ]
+    },
+    {
+      "title": "ML Content Engineer (Intern)",
+      "exp": "Fresher",
+      "requires": [
+        "Machine Learning",
+        "Python",
+        "Technical Writing",
+        "ML Algorithms"
+      ]
+    },
+    {
+      "title": "AI Engineer",
+      "exp": "2+ yrs",
+      "requires": [
+        "AI Agents",
+        "LLMS",
+        "Python"
+      ]
+    },
+    {
+      "title": "Software Engineer (Fresher)",
+      "exp": "Fresher",
+      "requires": [
+        "Programming fundamentals",
+        "SQL",
+        "Relational Databases",
+        "AI Coding Assistants"
+      ]
+    },
+    {
+      "title": "Product Manager - Fulfilment",
+      "exp": "2-4 yrs",
+      "requires": [
+        "Product Management",
+        "Analytics"
+      ]
+    },
+    {
+      "title": "Software Development Engineer Intern",
+      "exp": "Fresher",
+      "requires": [
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "React",
+        "Next.js"
+      ]
+    },
+    {
+      "title": "Associate Engineer (Associate Agentic Application Developer)",
+      "exp": "0-2 yrs",
+      "requires": [
+        "Python",
+        "pytest",
+        "LangGraph",
+        "LangChain",
+        "MCP"
+      ]
+    }
+  ],
+  "Backend": [
+    {
+      "title": "Backend Engineer (Java, Distributed Systems)",
+      "exp": "3-6 yrs",
+      "requires": [
+        "Java",
+        "Spring Boot",
+        "REST APIs",
+        "SQL",
+        "Distributed Systems"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "Java",
+        "GO",
+        "JavaScript",
+        "TypeScript"
+      ]
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "exp": "0-4 yrs",
+      "requires": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "REST APIs"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer – Agentic AI",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "LangChain",
+        "LangGraph",
+        "Google ADK",
+        "LLMS"
+      ]
+    },
+    {
+      "title": "Trainee - AI (Freshers)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "LLMS",
+        "Rag",
+        "Vector Databases"
+      ]
+    },
+    {
+      "title": "AI Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "Machine Learning",
+        "LLM APIs",
+        "Rag",
+        "Vector Databases"
+      ]
+    },
+    {
+      "title": "Data and Applied Scientist",
+      "exp": "4+ yrs",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "Rag",
+        "Lora",
+        "Prompt Engineering"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer",
+      "exp": "3-6 yrs",
+      "requires": [
+        "Python",
+        "Node.js",
+        "TypeScript",
+        "GO",
+        "React"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer, India",
+      "exp": "3-6 yrs",
+      "requires": [
+        "Python",
+        "LLM Operations",
+        "LiteLLM",
+        "Kubernetes",
+        "OpenTelemetry"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer (Agentic AI)",
+      "exp": "2+ yrs",
+      "requires": [
+        "AI Agents",
+        "OpenAI API",
+        "Agent orchestration",
+        "APIS",
+        "Workflow Automation"
+      ]
+    },
+    {
+      "title": "AI Engineer",
+      "exp": "3+ yrs",
+      "requires": [
+        "LLMS",
+        "APIS",
+        "Data Pipelines",
+        "Production AI",
+        "Forward Deployed Engineering"
+      ]
+    },
+    {
+      "title": "AI Engineer (Manufacturing Engineering)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "Agentic AI",
+        "Machine Learning",
+        "Deep Learning"
+      ]
+    },
+    {
+      "title": "TV Partner Engineer, YouTube",
+      "exp": "3+ yrs",
+      "requires": [
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Python",
+        "Java"
+      ]
+    },
+    {
+      "title": "Product Ops Intern",
+      "exp": "Fresher",
+      "requires": [
+        "AI Agents",
+        "Automation",
+        "Workflows",
+        "operations",
+        "APIS"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer / Full-Stack Engineer",
+      "exp": "3-5 yrs",
+      "requires": [
+        "Full-Stack Development",
+        "APIS",
+        "Customer-facing Delivery"
+      ]
+    },
+    {
+      "title": "Senior Data Scientist (AI/ML) – Lead",
+      "exp": "4-7 yrs",
+      "requires": [
+        "Python",
+        "TensorFlow",
+        "Pytorch",
+        "Keras",
+        "SQL"
+      ]
+    },
+    {
+      "title": "Founding AI Engineer",
+      "exp": "2-6 yrs",
+      "requires": [
+        "LLM Agents",
+        "Applied AI",
+        "Memory Systems",
+        "Context Management",
+        "APIS"
+      ]
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "exp": "2-5 yrs",
+      "requires": [
+        "Python",
+        "FastAPI",
+        "REST APIs",
+        "SQL",
+        "Prompt Engineering"
+      ]
+    }
+  ],
+  "ML research": [
+    {
+      "title": "AI Engineer (Manufacturing Engineering)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "Agentic AI",
+        "Machine Learning",
+        "Deep Learning"
+      ]
+    },
+    {
+      "title": "AI Engineering Intern (Unpaid, Equity Pool)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "LLMS",
+        "Rag",
+        "LangChain",
+        "LlamaIndex"
+      ]
+    },
+    {
+      "title": "ML Content Engineer (Intern)",
+      "exp": "Fresher",
+      "requires": [
+        "Machine Learning",
+        "Python",
+        "Technical Writing",
+        "ML Algorithms"
+      ]
+    },
+    {
+      "title": "AI/ML Intern",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Machine Learning",
+        "Statistics",
+        "Pandas",
+        "numpy"
+      ]
+    },
+    {
+      "title": "Perception & AI Engineer Intern",
+      "exp": "Fresher",
+      "requires": [
+        "Computer Vision",
+        "Deep Learning",
+        "Pytorch",
+        "OpenCV",
+        "ROS"
+      ]
+    },
+    {
+      "title": "Data Scientist",
+      "exp": "0-3 yrs",
+      "requires": [
+        "Mathematical Modelling",
+        "Machine Learning",
+        "AI",
+        "SQL",
+        "Python"
+      ]
+    },
+    {
+      "title": "Trainee - AI (Freshers)",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "Generative AI",
+        "LLMS",
+        "Rag",
+        "Vector Databases"
+      ]
+    },
+    {
+      "title": "Research Intern (Coding Agents)",
+      "exp": "Fresher",
+      "requires": [
+        "Machine Learning",
+        "Post-training",
+        "LLM Inference",
+        "Multi-Agent Systems",
+        "Research"
+      ]
+    },
+    {
+      "title": "Software Development Engineer Intern",
+      "exp": "Fresher",
+      "requires": [
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "React",
+        "Next.js"
+      ]
+    },
+    {
+      "title": "AI Automation Engineer",
+      "exp": "0-3 yrs",
+      "requires": [
+        "Python",
+        "SQL",
+        "LangChain",
+        "FastAPI",
+        "LangGraph"
+      ]
+    },
+    {
+      "title": "Associate Engineer (Associate Agentic Application Developer)",
+      "exp": "0-2 yrs",
+      "requires": [
+        "Python",
+        "pytest",
+        "LangGraph",
+        "LangChain",
+        "MCP"
+      ]
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "exp": "0-4 yrs",
+      "requires": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "REST APIs"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer – Agentic AI",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "LangChain",
+        "LangGraph",
+        "Google ADK",
+        "LLMS"
+      ]
+    },
+    {
+      "title": "AI Engineer Intern",
+      "exp": "Fresher",
+      "requires": [
+        "LLMS",
+        "Voice AI",
+        "Computer Vision",
+        "On-device AI",
+        "Automation"
+      ]
+    },
+    {
+      "title": "Machine Learning Engineer",
+      "exp": "Fresher",
+      "requires": [
+        "Machine Learning",
+        "Vision language models",
+        "Document AI"
+      ]
+    },
+    {
+      "title": "ML Engineer",
+      "exp": "Fresher",
+      "requires": [
+        "Machine Learning",
+        "Enterprise AI"
+      ]
+    },
+    {
+      "title": "SDE I – AI Engineering",
+      "exp": "Fresher",
+      "requires": [
+        "AI Engineering",
+        "Machine Learning",
+        "Video editing automation",
+        "Recommendation / matching systems"
+      ]
+    },
+    {
+      "title": "Lead Data Scientist – Sequence & Uplift Modeling",
+      "exp": "Fresher",
+      "requires": [
+        "Sequence modeling",
+        "Uplift modeling",
+        "Causal inference",
+        "Machine Learning",
+        "Production ML models"
+      ]
+    }
+  ],
+  "Infrastructure": [
+    {
+      "title": "Senior DevOps Engineer",
+      "exp": "5-7 yrs",
+      "requires": [
+        "Devops",
+        "CI/CD",
+        "Infrastructure as Code"
+      ]
+    },
+    {
+      "title": "Senior Data Scientist (AI/ML) – Lead",
+      "exp": "4-7 yrs",
+      "requires": [
+        "Python",
+        "TensorFlow",
+        "Pytorch",
+        "Keras",
+        "SQL"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer",
+      "exp": "3-6 yrs",
+      "requires": [
+        "Python",
+        "Node.js",
+        "TypeScript",
+        "GO",
+        "React"
+      ]
+    },
+    {
+      "title": "DevOps Engineer",
+      "exp": "Fresher",
+      "requires": [
+        "Devops",
+        "Infrastructure"
+      ]
+    },
+    {
+      "title": "Software Engineer (QA, DevOps & SRE)",
+      "exp": "Fresher",
+      "requires": [
+        "Software Engineering",
+        "QA",
+        "Devops",
+        "SRE"
+      ]
+    },
+    {
+      "title": "Data Analytics Manager (AI Engineer)",
+      "exp": "5+ yrs",
+      "requires": [
+        "Python",
+        "LLM Applications",
+        "Rag",
+        "Azure Machine Learning",
+        "AI Agents"
+      ]
+    },
+    {
+      "title": "Data Engineer (AWS & Databricks)",
+      "exp": "3+ yrs",
+      "requires": [
+        "AWS",
+        "Databricks",
+        "Data Pipelines",
+        "Data Engineering",
+        "Data Platforms"
+      ]
+    },
+    {
+      "title": "AI-Native Engineering Lead",
+      "exp": "5-8 yrs",
+      "requires": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "Firebase"
+      ]
+    },
+    {
+      "title": "AI Engineer (Forward Deployed Engineer)",
+      "exp": "3-10 yrs",
+      "requires": [
+        "Rag",
+        "AI Agents",
+        "Text2SQL",
+        "LangChain",
+        "Hugging Face"
+      ]
+    },
+    {
+      "title": "Solution Architecture Leader (Sr Manager / Director) – Job ID 200045757",
+      "exp": "Fresher",
+      "requires": [
+        "Solution Architecture",
+        "Azure",
+        "Microsoft Fabric",
+        "GitHub",
+        "Microsoft Foundry"
+      ]
+    },
+    {
+      "title": "Solution Architecture Leader (Sr Manager / Director) – Job ID 200057409",
+      "exp": "Fresher",
+      "requires": [
+        "Solution Architecture",
+        "Azure",
+        "Microsoft Fabric",
+        "GitHub",
+        "Microsoft Foundry"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer – Agentic AI",
+      "exp": "Fresher",
+      "requires": [
+        "Python",
+        "LangChain",
+        "LangGraph",
+        "Google ADK",
+        "LLMS"
+      ]
+    },
+    {
+      "title": "Junior Hardware Engineer",
+      "exp": "Fresher",
+      "requires": [
+        "Linux",
+        "Calibration",
+        "3D printing",
+        "Hardware"
+      ]
+    },
+    {
+      "title": "Platform Engineer",
+      "exp": "5-7 yrs",
+      "requires": [
+        "Platform engineering",
+        "Cloud",
+        "Kubernetes"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer, Data Engineering (Big Data)",
+      "exp": "5+ yrs",
+      "requires": [
+        "Data Engineering",
+        "Apache Spark",
+        "Big data",
+        "GCP",
+        "Azure"
+      ]
+    },
+    {
+      "title": "Product Manager, Efficiency (Microsoft Foundry)",
+      "exp": "5+ yrs",
+      "requires": [
+        "Product Management",
+        "AI Products",
+        "Efficiency"
+      ]
+    },
+    {
+      "title": "Forward Deployed Engineer (Data Science)",
+      "exp": "2+ yrs",
+      "requires": [
+        "Data Science",
+        "Forward Deployed Engineering",
+        "Healthcare AI"
+      ]
+    },
+    {
+      "title": "SPM (Client-Facing Product Role)",
+      "exp": "4-6 yrs",
+      "requires": []
+    }
+  ]
+}
