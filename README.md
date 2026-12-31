@@ -1,6 +1,6 @@
 # Alumnx Compass
 
-[Open the live app](https://alumnx-compass-eight.vercel.app) · [Interactive benchmarks](https://alumnx-compass-eight.vercel.app/#benchmarks) · [Architecture PDF](docs/compass-architecture.pdf) · [Evaluation](docs/evaluation.md) · [Walkthrough](https://alumnx-compass-eight.vercel.app/walkthrough.mp4)
+[Open the live app](https://alumnx-compass-eight.vercel.app) · [Interactive benchmarks](https://alumnx-compass-eight.vercel.app/#benchmarks) · [Architecture PDF](docs/compass-architecture.pdf) · [Evaluation](docs/evaluation.md) · [2-minute demo](https://alumnx-compass-eight.vercel.app/walkthrough.mp4) · [Script and direction](docs/demo.md) · [English captions](docs/walkthrough.srt)
 
 An independent entry for the Alumnx AI FDE Talent Hunt. A prospective learner can compare fees, check a placement claim, and find an opening that fits their documented experience. No login is required.
 
@@ -79,4 +79,4 @@ With Playwright and Chrome installed, run `python evaluation/motion.py http://12
 
 ### Credits
 
-The frontend bundles DM Sans and Lucide under their respective [font](public/font-license.txt) and [icon](public/icons-license.txt) licenses. The lunar background is AI-generated. The walkthrough uses synthetic narration over a recording of the app. This is an independent project, not an official Alumnx service.
+The frontend bundles DM Sans and Lucide under their respective [font](public/font-license.txt) and [icon](public/icons-license.txt) licenses. The lunar background is AI-generated. The two-minute demo uses real app captures, including a fictional sample résumé and a live Alumnx Jobs search. Gemini 3.8 Flash TTS generated the narration using Kore. HyperFrames animates the walkthrough and Bloodshot supplies the meteor. Job availability may change. This is an independent project, not an official Alumnx service.
